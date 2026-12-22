@@ -7,9 +7,9 @@ import { loadMexico } from './data-loader.js'
 // The SVG is rebuilt per render (small chart, infrequent renders) so the two
 // very different axis layouts don't have to share cached selections.
 
-const GREEN = '#5aa469'
-const ROASTED = '#d98b4a'
-const BRAND = '#ff6b35'
+const GREEN = '#4d9a4a'
+const ROASTED = '#84401b'
+const BRAND = '#9c1b20'
 
 const NAME_ES = {
   BRA: 'Brasil', USA: 'EE. UU.', CHE: 'Suiza', HND: 'Honduras', VNM: 'Vietnam',
@@ -25,15 +25,15 @@ const fmtUsd = (v) => {
 }
 const axisUsd = (v) => (v >= 1e6 ? (v / 1e6).toFixed(0) + 'M' : (v / 1e3).toFixed(0) + 'k')
 
-const AXIS_TEXT = 'rgb(163 163 163)'
-const AXIS_LINE = 'rgb(82 82 82)'
+const AXIS_TEXT = '#5d5346'
+const AXIS_LINE = '#a9ae99'
 
 export function wireMexicoChart() {
   const root = document.getElementById('mexico-chart-canvas')
   if (!root) return
 
   const tooltip = document.createElement('div')
-  tooltip.className = 'absolute pointer-events-none rounded bg-neutral-900/95 ' +
+  tooltip.className = 'absolute pointer-events-none bg-neutral-900/95 ' +
     'border border-neutral-700 text-neutral-100 text-xs px-2 py-1 shadow-lg tabular-nums z-10'
   tooltip.style.display = 'none'
   root.appendChild(tooltip)
@@ -119,7 +119,7 @@ export function wireMexicoChart() {
 
     g.append('g').attr('transform', `translate(0,${innerH})`)
       .call(d3.axisBottom(x).ticks(4).tickFormat(axisUsd))
-      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT))
+      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT).attr('font-size', 12))
       .call((s) => s.selectAll('line, path').attr('stroke', AXIS_LINE))
 
     for (const d of rows) {
@@ -142,8 +142,8 @@ export function wireMexicoChart() {
       // left label
       g.append('text').attr('x', -8).attr('y', yy + y.bandwidth() / 2)
         .attr('text-anchor', 'end').attr('dominant-baseline', 'central')
-        .attr('font-size', 11).attr('font-weight', isCol ? 700 : 400)
-        .attr('fill', isCol ? BRAND : 'rgb(212 212 212)')
+        .attr('font-size', 12).attr('font-weight', isCol ? 700 : 400)
+        .attr('fill', isCol ? BRAND : '#2b1a12')
         .text(nameOf(d.iso3))
     }
 
@@ -176,11 +176,11 @@ export function wireMexicoChart() {
 
     g.append('g').attr('transform', `translate(0,${innerH})`)
       .call(d3.axisBottom(x).tickFormat((d) => `'${String(d).slice(2)}`))
-      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT).attr('font-size', 10))
+      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT).attr('font-size', 12))
       .call((s) => s.selectAll('line, path').attr('stroke', AXIS_LINE))
     g.append('g')
       .call(d3.axisLeft(yS).ticks(4).tickFormat(axisUsd))
-      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT))
+      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT).attr('font-size', 12))
       .call((s) => s.selectAll('line, path').attr('stroke', AXIS_LINE))
 
     years.forEach((yr, i) => {

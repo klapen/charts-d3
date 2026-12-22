@@ -11,6 +11,7 @@ import { createSvgRenderer } from './modules/renderer-svg.js'
 import { createCanvasRenderer } from './modules/renderer-canvas.js'
 import { createParticleLayer } from './modules/particles.js'
 import { wireControls } from './modules/controls.js'
+import { createBasemap } from './modules/basemap.js'
 import { createProjection } from './modules/geo.js'
 import { createInfoPanel } from './modules/info-panel.js'
 import { observeBreakpoint, pickBreakpoint } from './modules/responsive.js'
@@ -23,13 +24,14 @@ import { wireMexicoChart } from './modules/mexico-chart.js'
 import { wirePanamaChart } from './modules/panama-chart.js'
 
 // Canonical drawing size; rebuilt at each breakpoint snap.
-let current = { w: 1080, h: 660 }
-const ZOOM_ON_PIN = 1.8
+let current = { w: 1080, h: 560 }
+const MAX_PIN_ZOOM = 1.8
 
-let meta, renderer, particles, sim, project, infoPanel, viewport
+let meta, basemap, renderer, particles, sim, project, infoPanel, viewport
 let chartEl
 let currentTier = null
 let currentNodes = []
+let currentEdges = []
 
 function makeRenderer(tier) {
   if (tier === 'full') {
@@ -40,23 +42,29 @@ function makeRenderer(tier) {
   return createSvgRenderer(chartEl, meta, viewport, { w: current.w, h: current.h })
 }
 
-// Send the pinned country to the viewBox center at a fixed zoom. When
-// nothing is pinned, snap back to the identity transform.
+// Frame the pinned country together with the partners the flow filter shows,
+// so its routes never run off the edge. Nothing pinned: the whole map.
 function refreshZoom() {
-  const { pinnedId } = getState()
-  if (!pinnedId) {
-    viewport.setTarget({ tx: 0, ty: 0, scale: 1 })
-    return
+  const { pinnedId, flow } = getState()
+  const home = { tx: 0, ty: 0, scale: 1 }
+  const pinned = pinnedId && currentNodes.find(n => n.id === pinnedId)
+  if (!pinned) return viewport.setTarget(home)
+
+  const shown = [pinned]
+  for (const { source, target } of currentEdges) {
+    if (source.id === pinnedId && flow !== 'imports') shown.push(target)
+    if (target.id === pinnedId && flow !== 'exports') shown.push(source)
   }
-  const n = currentNodes.find(x => x.id === pinnedId)
-  if (!n) {
-    viewport.setTarget({ tx: 0, ty: 0, scale: 1 })
-    return
-  }
+  const [x0, x1] = d3.extent(shown.flatMap(n => [n.x - n.radius, n.x + n.radius]))
+  const [y0, y1] = d3.extent(shown.flatMap(n => [n.y - n.radius, n.y + n.radius]))
+  const margin = 0.88
+  const fit = Math.min(margin * current.w / (x1 - x0), margin * current.h / (y1 - y0))
+  const scale = Math.min(Math.max(fit, 1), MAX_PIN_ZOOM)
+  if (scale === 1) return viewport.setTarget(home)
   viewport.setTarget({
-    tx: current.w / 2 - ZOOM_ON_PIN * n.x,
-    ty: current.h / 2 - ZOOM_ON_PIN * n.y,
-    scale: ZOOM_ON_PIN,
+    tx: current.w / 2 - scale * (x0 + x1) / 2,
+    ty: current.h / 2 - scale * (y0 + y1) / 2,
+    scale,
   })
 }
 
@@ -117,6 +125,7 @@ async function applyYearType(year, type, tier) {
   }
 
   currentNodes = nodes
+  currentEdges = edges
   renderer.update(nodes, edges, scales)
 
   // Soft sim restart: reuse the existing simulation when possible so nodes
@@ -143,6 +152,13 @@ async function applyYearType(year, type, tier) {
   })
 }
 
+// The container takes the canonical ratio, so the stretched canvases and the
+// letterboxed SVGs line up exactly.
+function fitChart() {
+  chartEl.style.aspectRatio = `${current.w} / ${current.h}`
+  basemap.draw({ ...current, project })
+}
+
 async function boot() {
   chartEl = document.getElementById('chart')
 
@@ -167,6 +183,8 @@ async function boot() {
 
   project = createProjection({ w: current.w, h: current.h })
   viewport = createViewport()
+  basemap = createBasemap(chartEl, meta, viewport)
+  fitChart()
   infoPanel = createInfoPanel(meta)
   renderLegend()
   particles = createParticleLayer(chartEl, meta, viewport, {
@@ -177,7 +195,7 @@ async function boot() {
   // Pin changes drive the zoom target. The viewport's internal rAF loop
   // does the actual easing; we just point it at the new destination.
   subscribe((next, prev) => {
-    if (next.pinnedId !== prev.pinnedId) refreshZoom()
+    if (next.pinnedId !== prev.pinnedId || next.flow !== prev.flow) refreshZoom()
   })
 
   await applyYearType(initialYear, getState().type, getState().tier)
@@ -189,6 +207,10 @@ async function boot() {
     particles.setReducedMotion(true)
     sim.alphaTarget(0)
     sim.stop()
+    sim.tick(150)  // settle overlaps in one go, unseen
+    // No ticks from a stopped sim: redraw per frame so zoom and pins still show.
+    const redraw = () => { renderer.tick(); requestAnimationFrame(redraw) }
+    requestAnimationFrame(redraw)
   }
 
   wireControls(
@@ -223,7 +245,8 @@ async function boot() {
     const onXs = next.name === 'xs'
     if (onXs && getState().tier !== 'top') setState({ tier: 'top' })
     for (const b of document.querySelectorAll('.tier-btn[data-tier="full"]')) {
-      b.style.display = onXs ? 'none' : ''
+      // With one option left there is nothing to choose, so hide the whole group.
+      b.parentElement.style.display = onXs ? 'none' : ''
     }
     if (!prev) return  // first fire — boot already used the picked size
     reflow(next)
@@ -367,6 +390,7 @@ function reflow(next) {
   // per-node radius bake-in get refreshed cleanly. loadYear is cached so this
   // costs basically nothing beyond rebuilding the simulation.
   project = createProjection({ w: current.w, h: current.h })
+  fitChart()
   renderer.resize({ w: current.w, h: current.h })
   particles.resize({ w: current.w, h: current.h, dpr })
 

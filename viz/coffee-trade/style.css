@@ -1,5 +1,199 @@
-#chart { aspect-ratio: 16 / 10; max-height: 720px; cursor: grab; }
+/* Coffee trade: unroasted-bean green ground, espresso ink, cherry accent.
+   Tailwind's neutral scale is flipped here so the utility classes in the
+   markup resolve to this palette (900 = surface, 50 = strongest ink). */
+/* html:root outranks the shared main.css tokens whichever file loads last. */
+html:root {
+  --bg: var(--ground);
+  --text: var(--ink);
+  --ground: #e4e9da;
+  --surface-pale: #eff2e8;
+  --belt: #d3dcc4;
+  --rule: #b9c0a9;
+  --ink: #2b1a12;
+  --ink-soft: #5d5346;
+  --cherry: #9c1b20;
+
+  --font-stencil: "Big Shoulders Stencil", "Archivo Narrow", Impact, sans-serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+
+  --color-brand: var(--cherry);
+  --color-neutral-950: var(--ground);
+  --color-neutral-900: var(--surface-pale);
+  --color-neutral-800: #ccd3be;
+  --color-neutral-700: var(--rule);
+  --color-neutral-500: var(--ink-soft);
+  --color-neutral-400: #50453a;
+  --color-neutral-300: #3b2b21;
+  --color-neutral-200: var(--ink);
+  --color-neutral-100: var(--ink);
+  --color-neutral-50: var(--ink);
+  --color-emerald-400: #28632f;
+  --color-emerald-300: #28632f;
+  --color-rose-400: var(--cherry);
+  --color-red-300: var(--cherry);
+  --color-amber-400: #7d4e00;
+
+  color-scheme: light;
+}
+
+:focus-visible { outline: 2px solid var(--cherry); outline-offset: 2px; }
+
+.page-width { max-width: 85rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2.5rem); }
+
+/* ---------- Header ---------- */
+.page-title {
+  font-family: var(--font-stencil);
+  font-weight: 800;
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  margin: 0.75rem 0 0.75rem;
+  text-wrap: balance;
+}
+.page-lede { max-width: 60ch; font-size: 1.0625rem; line-height: 1.5; color: var(--color-neutral-400); }
+.lang-btn[aria-pressed="true"] { color: var(--cherry); font-weight: 700; }
+
+.story-tabs {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--rule);
+}
+.story-tab {
+  flex: none;
+  padding: 0.625rem 0;
+  font-size: 1rem;
+  color: var(--color-neutral-400);
+  border-bottom: 4px solid transparent;
+  cursor: pointer;
+}
+.story-tab:hover { color: var(--ink); }
+.story-tab:focus-visible { outline-offset: -2px; }
+.story-tab[aria-selected="true"] { color: var(--ink); font-weight: 650; border-bottom-color: var(--cherry); }
+
+/* ---------- Map ---------- */
+.map-layout { display: grid; gap: 1.5rem 2.5rem; margin-top: 1.5rem; }
+@media (min-width: 1024px) {
+  .map-layout { grid-template-columns: minmax(0, 1fr) 17.5rem; }
+}
+
+#chart { cursor: grab; }
 #chart.dragging { cursor: grabbing; }
 #chart svg, #chart canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
-#tooltip { font-variant-numeric: tabular-nums; }
-.lang-btn[aria-pressed="true"] { color: var(--color-brand); font-weight: 600; }
+#chart .basemap { pointer-events: none; }
+.belt { fill: var(--belt); }
+.country-dot { fill: #9aa588; }
+
+.map-year {
+  position: absolute;
+  left: 0;
+  bottom: -0.06em;
+  z-index: 3;
+  pointer-events: none;
+  font-family: var(--font-stencil);
+  font-weight: 800;
+  font-size: clamp(2.75rem, 7vw, 5.5rem);
+  line-height: 1;
+}
+
+.map-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 0.75rem 0; font-size: 0.875rem; }
+.map-legend li { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; user-select: none; }
+.map-legend li:hover, .map-legend li[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 0.25em; }
+.map-legend li[aria-pressed="true"] { font-weight: 650; }
+.map-legend .legend-belt { cursor: default; text-decoration: none; }
+.legend-belt span:first-child { width: 1.5rem; height: 0.75rem; background: var(--belt); border-block: 1px solid #9aa588; }
+.legend-dot { width: 0.75rem; height: 0.75rem; border-radius: 50%; }
+
+/* ---------- Controls ---------- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.875rem;
+}
+.control-time { display: flex; align-items: center; gap: 0.75rem; flex: 1 1 100%; }
+.btn, .segmented button {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+.btn { border: 1px solid var(--ink); background: transparent; }
+.segmented { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); font-size: 0.875rem; }
+.segmented button { color: var(--color-neutral-400); }
+.btn:hover, .segmented button:hover { background: var(--belt); }
+.btn[aria-pressed="true"], .segmented button[aria-pressed="true"] { background: var(--ink); color: var(--surface-pale); }
+.btn-quiet { min-height: 2.25rem; cursor: pointer; text-decoration: underline; text-underline-offset: 0.25em; }
+
+@media (max-width: 480px) {
+  .segmented button { padding-inline: 0.5rem; font-size: 0.8125rem; }
+}
+
+.zoom-controls { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 10; display: flex; flex-direction: column; gap: 0.25rem; }
+.line-key { width: 1.5rem; border-top: 2px solid var(--cherry); }
+.line-key-dashed { border-top: 2px dashed var(--ink); }
+
+/* ---------- Side panel ---------- */
+.panel-title { font-size: 1.375rem; font-weight: 700; font-stretch: 85%; line-height: 1.15; }
+#info-panel ul { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; padding-right: 0.5rem; }
+#info-panel li + li { border-top: 1px solid var(--color-neutral-800); }
+
+/* ---------- Story ---------- */
+.country-chart, #narrative { margin-top: 2.5rem; }
+.country-chart h2, #narrative section h2 { font-size: 1.125rem; font-weight: 650; }
+
+#narrative article > section { margin-top: 1.5rem; }
+#narrative { font-size: 1.0625rem; line-height: 1.6; color: var(--color-neutral-300); }
+#narrative article > h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  font-stretch: 82%;
+  line-height: 1.08;
+  max-width: 24ch;
+  text-wrap: balance;
+}
+#narrative article > h3 { font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+#narrative a { text-decoration: underline; text-underline-offset: 0.2em; }
+#narrative a:hover { color: var(--cherry); }
+#narrative article > :is(p, ul, ol) { max-width: 70ch; }
+#narrative article > h2 + p { margin-top: 0.75rem; font-size: 1.1875rem; line-height: 1.5; }
+#narrative article > p.text-xs { font-size: 0.875rem; }
+
+/* Wide screens: headings hang in their own column beside what they introduce. */
+@media (min-width: 1024px) {
+  #narrative article:not([hidden]) {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+  }
+  #narrative article > * { grid-column: 2; }
+  #narrative article > :is(h2, h2 + p, section, .stats) { grid-column: 1 / -1; }
+  #narrative article > h3 { grid-column: 1; margin-top: 1.5rem; }
+  #narrative article > h3 + * { margin-top: 1.5rem; }
+}
+
+.stats { display: grid; gap: 1.25rem 2.5rem; margin: 0.75rem 0 1.25rem; }
+@media (min-width: 640px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+.stat { border-top: 3px solid var(--ink); padding-top: 0.5rem; }
+.stat-label, .stat-note { font-size: 0.9375rem; line-height: 1.4; }
+.stat-label { font-weight: 650; }
+.stat-value { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 700; font-stretch: 80%; line-height: 1.25; }
+
+#narrative table { font-size: 0.9375rem; line-height: 1.4; max-width: 60rem; }
+#narrative :is(th, td) { padding: 0.5rem; vertical-align: top; }
+#narrative :is(th, td):first-child { padding-left: 0; }
+#narrative :is(th, td):last-child { padding-right: 0; }
+#narrative thead tr { border-bottom: 1px solid var(--ink); }
+#narrative tbody tr + tr { border-top: 1px solid var(--color-neutral-800); }
+#narrative .overflow-x-auto { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  .page-title { line-height: 1; }
+  .zoom-controls { top: auto; bottom: 0; right: 0; flex-direction: row; }
+  #narrative table { font-size: 0.8125rem; }
+  #narrative :is(th, td) { padding-inline: 0.25rem; }
+}

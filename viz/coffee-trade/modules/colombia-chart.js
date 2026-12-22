@@ -9,7 +9,7 @@ export function wireColombiaChart() {
   if (!root) return
 
   const tooltip = document.createElement('div')
-  tooltip.className = 'absolute pointer-events-none rounded bg-neutral-900/95 ' +
+  tooltip.className = 'absolute pointer-events-none bg-neutral-900/95 ' +
     'border border-neutral-700 text-neutral-100 text-xs px-2 py-1 ' +
     'shadow-lg tabular-nums'
   tooltip.style.display = 'none'
@@ -49,7 +49,7 @@ export function wireColombiaChart() {
 
     const dates = data.months.map(m => new Date(m + '-01'))
     xScale = d3.scaleTime().domain(d3.extent(dates)).range([0, innerW])
-    const yMax   = d3.max(data.production)
+    const yMax   = Math.max(d3.max(data.production), d3.max(data.exports))
     const yScale = d3.scaleLinear().domain([0, yMax]).nice().range([innerH, 0])
 
     // Build the SVG only once; on later renders, reuse selections.
@@ -64,13 +64,13 @@ export function wireColombiaChart() {
         .attr('transform', `translate(${MARGIN.left},${MARGIN.top})`)
       g.append('g').attr('class', 'x-axis').attr('transform', `translate(0,${innerH})`)
       g.append('g').attr('class', 'y-axis')
-      g.append('rect').attr('class', 'year-band').attr('fill', '#ffffff').attr('fill-opacity', 0.08).attr('pointer-events', 'none')
+      g.append('rect').attr('class', 'year-band').attr('fill', '#2b1a12').attr('fill-opacity', 0.08).attr('pointer-events', 'none')
       g.append('path').attr('class', 'exports-line').attr('fill', 'none')
-        .attr('stroke', 'rgb(163 163 163)').attr('stroke-dasharray', '4 4').attr('stroke-width', 1.5)
+        .attr('stroke', '#2b1a12').attr('stroke-dasharray', '4 4').attr('stroke-width', 1.5)
       g.append('path').attr('class', 'production-line').attr('fill', 'none')
         .attr('stroke', 'var(--color-brand)').attr('stroke-width', 1.75)
       g.append('line').attr('class', 'hover-guide')
-        .attr('stroke', 'rgb(212 212 212)').attr('stroke-width', 1).attr('stroke-dasharray', '2 3')
+        .attr('stroke', '#2b1a12').attr('stroke-width', 1).attr('stroke-dasharray', '2 3')
         .style('display', 'none')
       g.append('rect').attr('class', 'hover-capture')
         .attr('fill', 'transparent')
@@ -83,14 +83,14 @@ export function wireColombiaChart() {
 
     g.select('.x-axis')
       .attr('transform', `translate(0,${innerH})`)
-      .call(d3.axisBottom(xScale).ticks(d3.timeYear.every(1)).tickFormat(d3.timeFormat('%Y')))
-      .call(sel => sel.selectAll('text').attr('fill', 'rgb(163 163 163)'))
-      .call(sel => sel.selectAll('line, path').attr('stroke', 'rgb(82 82 82)'))
+      .call(d3.axisBottom(xScale).ticks(d3.timeYear.every(innerW < 480 ? 2 : 1)).tickFormat(d3.timeFormat('%Y')))
+      .call(sel => sel.selectAll('text').attr('fill', '#5d5346').attr('font-size', 12))
+      .call(sel => sel.selectAll('line, path').attr('stroke', '#a9ae99'))
 
     g.select('.y-axis')
       .call(d3.axisLeft(yScale).ticks(4).tickFormat(v => `${(v / 1_000_000).toFixed(1)}M`))
-      .call(sel => sel.selectAll('text').attr('fill', 'rgb(163 163 163)'))
-      .call(sel => sel.selectAll('line, path').attr('stroke', 'rgb(82 82 82)'))
+      .call(sel => sel.selectAll('text').attr('fill', '#5d5346').attr('font-size', 12))
+      .call(sel => sel.selectAll('line, path').attr('stroke', '#a9ae99'))
 
     const line = d3.line()
       .x((_, i) => xScale(dates[i]))

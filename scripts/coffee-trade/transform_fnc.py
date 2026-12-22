@@ -8,7 +8,8 @@ Output:
   data/processed/colombia_monthly.parquet
 
 Schema: year_month (str YYYY-MM) | production_bags (int) | exports_bags (int)
-Clipped to 2015-01 .. 2023-12.
+Clipped to 2015-01 .. the last month present in both workbooks (production is
+usually published a month ahead of exports).
 
 Layout discovered in Step 1
 ---------------------------
@@ -47,7 +48,6 @@ RAW_DIR = ROOT / "data" / "raw" / "fnc"
 PROCESSED = ROOT / "data" / "processed"
 
 START = "2015-01"
-END = "2023-12"
 
 log = logging.getLogger("fnc_transform")
 
@@ -128,10 +128,14 @@ def main() -> int:
         source_value_col="Total Exportaciones",
     )
 
+    end = min(prod["year_month"].max(), exp["year_month"].max())
     df = prod.merge(exp, on="year_month", how="outer").sort_values("year_month")
-    df = df[(df["year_month"] >= START) & (df["year_month"] <= END)].reset_index(drop=True)
-    df["production_bags"] = df["production_bags"].fillna(0).astype("int64")
-    df["exports_bags"] = df["exports_bags"].fillna(0).astype("int64")
+    df = df[(df["year_month"] >= START) & (df["year_month"] <= end)].reset_index(drop=True)
+    expected = pd.period_range(START, end, freq="M").strftime("%Y-%m").tolist()
+    if df["year_month"].tolist() != expected or df.isna().any().any():
+        log.error("Missing months or values between %s and %s", START, end)
+        return 1
+    df = df.astype({"production_bags": "int64", "exports_bags": "int64"})
 
     log.info(
         "Rows: %d, range: %s..%s",

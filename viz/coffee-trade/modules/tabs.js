@@ -7,6 +7,7 @@ const PRESETS = {
   insights:  { pinnedId: null,  regionFilter: null, flow: 'both' },
   recent:    { pinnedId: null,  regionFilter: null, flow: 'both' },
   colombia:  { pinnedId: 'COL', regionFilter: null, flow: 'exports' },
+  brazil:    { pinnedId: 'BRA', regionFilter: null, flow: 'exports' },
   // Malta is a tiny node absent from the 'top' tier, so force 'full' or the
   // pinned map comes up empty.
   malta:     { pinnedId: 'MLT', regionFilter: null, flow: 'imports', tier: 'full' },
@@ -22,6 +23,8 @@ export function wireTabs() {
   // Track the active tab so a language change can re-pick the matching panel
   // without resetting chart state.
   let currentTab = null
+  // The user's own detail level, put back after a tab that forced another one.
+  let tierBeforePreset = null
 
   function showPanels(name, lang) {
     for (const p of panels) {
@@ -34,9 +37,6 @@ export function wireTabs() {
     for (const t of tabs) {
       const active = t.dataset.tab === name
       t.setAttribute('aria-selected', String(active))
-      t.classList.toggle('border-brand', active)
-      t.classList.toggle('text-neutral-50', active)
-      t.classList.toggle('text-neutral-400', !active)
     }
     const colombiaChart = document.getElementById('colombia-chart')
     if (colombiaChart) colombiaChart.hidden = name !== 'colombia'
@@ -56,8 +56,13 @@ export function wireTabs() {
       if (cur.pinnedId !== preset.pinnedId) patch.pinnedId = preset.pinnedId
       if (cur.regionFilter !== preset.regionFilter) patch.regionFilter = preset.regionFilter
       if (cur.flow !== preset.flow) patch.flow = preset.flow
-      // Only presets that declare a tier override it; others leave the user's choice.
-      if ('tier' in preset && cur.tier !== preset.tier) patch.tier = preset.tier
+      if ('tier' in preset) {
+        tierBeforePreset ??= cur.tier
+        if (cur.tier !== preset.tier) patch.tier = preset.tier
+      } else if (tierBeforePreset) {
+        if (cur.tier !== tierBeforePreset) patch.tier = tierBeforePreset
+        tierBeforePreset = null
+      }
       if (Object.keys(patch).length) setState(patch)
     }
   }

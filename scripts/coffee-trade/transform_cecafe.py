@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import pandas as pd
 import pdfplumber
@@ -40,6 +41,9 @@ ROW_LABELS = {
     "arabicas naturais": "arabica_natural",
     "robustas diferenciados": "robusta_diff",
     "robustas medios": "robusta_medium",
+    # Cecafé renamed "Robustas" to "Canéforas" in the September 2026 report.
+    "caneforas diferenciados": "robusta_diff",
+    "caneforas medios": "robusta_medium",
     # Cecafé sometimes truncates the closing paren in the cell ("Industrializado
     # (Solúvel e T&M"), so we match by prefix.
     "industrializado (soluvel e t&m": "processed",
@@ -173,6 +177,9 @@ def main() -> int:
     # differentiated-coffees section in a given month, e.g. 2021-10). For each,
     # we'll later interpolate by splitting the gap to the next-known YTD evenly.
     skipped: list[tuple[int, int]] = []
+    pool = ProcessPoolExecutor(max_workers=6)
+    parsed = {path: pool.submit(parse_pdf, path) for path in pdfs}
+    pool.shutdown(wait=False)
     for path in pdfs:
         m = re.match(r"(\d{4})-(\d{2})\.pdf", path.name)
         if not m:
@@ -180,7 +187,7 @@ def main() -> int:
             continue
         year, month = int(m[1]), int(m[2])
         try:
-            cats = parse_pdf(path)
+            cats = parsed[path].result()
         except SectionMissingError as e:
             if (year, month) in KNOWN_MISSING:
                 log.warning("SKIP %s: section omitted in this issue — will interpolate", path.name)

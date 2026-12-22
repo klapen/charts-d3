@@ -110,7 +110,7 @@ def compute_tiers(nodes: list[dict], edges: list[dict]) -> dict:
 
 
 def build_colombia_monthly() -> None:
-    """Emit viz/coffee-trade/data/colombia-monthly.json from the FNC parquet."""
+    """Emit colombia-monthly.json from the FNC parquet."""
     parquet = PROCESSED / "colombia_monthly.parquet"
     if not parquet.exists():
         log.warning("Skipping colombia-monthly: %s not found (run transform_fnc.py first)", parquet)
@@ -216,7 +216,7 @@ def build_mexico() -> None:
         row = con.execute(f"""
             SELECT SUM(value_usd) AS v, SUM(quantity_kg) AS q
             FROM read_parquet('{_sql_path(flows)}')
-            WHERE {where} AND year IN ({recent_sql})
+            WHERE {where} AND year IN ({recent_sql}) AND quantity_kg > 0
         """).fetchone()
         return float(row[0] / row[1]) if row and row[1] else None
 
@@ -285,7 +285,7 @@ def build_panama() -> None:
     # floor drops thin, noisy shipments whose $/kg swings wildly.
     tiers_df = con.execute(f"""
         SELECT source AS iso3,
-            SUM(value_usd) / NULLIF(SUM(quantity_kg), 0) AS usd_per_kg,
+            SUM(value_usd) FILTER (quantity_kg > 0) / SUM(quantity_kg) AS usd_per_kg,
             SUM(quantity_kg) AS kg
         FROM read_parquet('{_sql_path(flows)}')
         WHERE target = 'PAN' AND year IN ({recent_sql}) AND hs_code IN {green}
@@ -311,7 +311,7 @@ def build_panama() -> None:
         row = con.execute(f"""
             SELECT SUM(value_usd) AS v, SUM(quantity_kg) AS q
             FROM read_parquet('{_sql_path(flows)}')
-            WHERE {where} AND year IN ({recent_sql})
+            WHERE {where} AND year IN ({recent_sql}) AND quantity_kg > 0
         """).fetchone()
         return float(row[0] / row[1]) if row and row[1] else None
 

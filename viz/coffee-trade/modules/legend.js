@@ -16,31 +16,39 @@ export function renderLegend() {
 
   for (const it of REGIONS) {
     const li = document.createElement('li')
-    li.className = 'flex items-center gap-1.5 cursor-pointer hover:text-neutral-200 select-none transition-colors'
+    li.tabIndex = 0
     li.dataset.region = it.region
-    li.dataset.en = it.en
-    li.dataset.es = it.es
     li.setAttribute('role', 'button')
     li.setAttribute('aria-pressed', 'false')
     li.innerHTML = `
-      <span class="w-2.5 h-2.5 rounded-full ring-1 ring-neutral-700" style="background:${REGION_COLOR[it.region]}"></span>
-      <span>${it.en}</span>
+      <span class="legend-dot" style="background:${REGION_COLOR[it.region]}"></span>
+      <span data-en="${it.en}" data-es="${it.es}">${it.en}</span>
     `
     li.addEventListener('click', () => {
       const cur = getState().regionFilter
       setState({ regionFilter: cur === it.region ? null : it.region })
     })
+    li.addEventListener('keydown', e => {
+      if (e.code !== 'Enter' && e.code !== 'Space') return
+      e.preventDefault()
+      e.stopPropagation()  // Space is also the global play shortcut
+      li.click()
+    })
     ul.appendChild(li)
   }
+
+  const belt = document.createElement('li')
+  belt.className = 'legend-belt'
+  belt.innerHTML = '<span></span><span data-en="Coffee belt, where it grows" data-es="Cinturón del café, donde se cultiva"></span>'
+  ul.appendChild(belt)
 
   applyLang(getState().lang)  // translate the freshly added children
 
   // Reflect the current selection in the legend's own visual state.
   function reflect() {
     const active = getState().regionFilter
-    for (const li of ul.querySelectorAll('li')) {
+    for (const li of ul.querySelectorAll('li[data-region]')) {
       const on = li.dataset.region === active
-      li.classList.toggle('text-neutral-100', on)
       li.setAttribute('aria-pressed', String(on))
     }
   }

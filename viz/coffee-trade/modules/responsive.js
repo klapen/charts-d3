@@ -2,10 +2,10 @@
 // minWidth is measured against the chart CONTAINER's clientWidth, not the
 // viewport, because the chart lives in a 2/3 grid column on desktop.
 export const BREAKPOINTS = [
-  { name: 'lg', minWidth: 1000, w: 1280, h: 720 },
-  { name: 'md', minWidth:  680, w: 1080, h: 660 },
-  { name: 'sm', minWidth:  420, w:  720, h: 480 },
-  { name: 'xs', minWidth:    0, w:  480, h: 420 },
+  { name: 'lg', minWidth: 1000, w: 1280, h: 660 },
+  { name: 'md', minWidth:  680, w: 1080, h: 560 },
+  { name: 'sm', minWidth:  420, w:  720, h: 390 },
+  { name: 'xs', minWidth:    0, w:  480, h: 300 },
 ]
 
 export function pickBreakpoint(containerWidth) {
