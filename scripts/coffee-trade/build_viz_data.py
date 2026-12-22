@@ -22,6 +22,7 @@ GREEN_HS = ("090111", "090112")
 ROASTED_HS = ("090121", "090122")
 TOP_NODE_COUNT = 30
 TOP_EDGE_CAP = 100
+YTD_TOP = 12
 
 log = logging.getLogger("build_viz")
 
@@ -336,6 +337,51 @@ def build_panama() -> None:
              len(sources), len(price_tiers), len(payload["colombia"]["years"]))
 
 
+def build_ytd() -> None:
+    """Emit ytd.json: exports by destination, this year so far vs a year earlier.
+
+    Keeps each origin's top destinations for every type and measure the chart
+    can show; totals cover all destinations.
+    """
+    src = PROCESSED / "ytd.parquet"
+    if not src.exists():
+        raise FileNotFoundError(f"{src} not found — run transform_ytd.py first")
+    import pandas as pd
+    df = pd.read_parquet(src)
+    types = ("green", "roasted", "soluble")
+
+    def cells(rows: "pd.DataFrame", year: int) -> dict:
+        """{type: [usd, bags, usd a year earlier, bags a year earlier]}"""
+        out = {}
+        for t in types:
+            now = rows[(rows["type"] == t) & (rows["year"] == year)]
+            before = rows[(rows["type"] == t) & (rows["year"] == year - 1)]
+            out[t] = [round(float(x[c].sum())) for x in (now, before) for c in ("usd", "bags")]
+        return out
+
+    payload = {}
+    for origin, rows in df.groupby("origin"):
+        year = int(rows["year"].max())
+        now = rows[rows["year"] == year]
+        keep: set[str] = set()
+        for t in (None, *types):
+            part = now if t is None else now[now["type"] == t]
+            for col in ("usd", "bags"):
+                keep |= set(part.groupby("dest")[col].sum().nlargest(YTD_TOP).index)
+        unmapped = sorted(d for d in keep if len(d) != 3)
+        if unmapped:
+            raise ValueError(f"{origin}: add {unmapped} to NAMES in transform_ytd.py")
+        payload[origin] = {
+            "year": year,
+            "last_month": int(rows["last_month"].iloc[0]),
+            "total": cells(rows, year),
+            "destinations": {d: cells(rows[rows["dest"] == d], year) for d in sorted(keep)},
+        }
+    (VIZ_DATA / "ytd.json").write_text(json.dumps(payload, separators=(",", ":")))
+    log.info("Wrote ytd.json (%s)", ", ".join(
+        f"{o}: {len(p['destinations'])} destinations" for o, p in payload.items()))
+
+
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     VIZ_DATA.mkdir(parents=True, exist_ok=True)
@@ -402,6 +448,7 @@ def main() -> int:
     build_brazil_monthly()
     build_mexico()
     build_panama()
+    build_ytd()
 
     log.info("Done. meta.json + %d year files", len(years) * 3)
     return 0

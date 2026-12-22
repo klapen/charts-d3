@@ -133,6 +133,9 @@ html:root {
 }
 
 .zoom-controls { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 10; display: flex; flex-direction: column; gap: 0.25rem; }
+.ytd { margin-top: 2.5rem; }
+.ytd > p { max-width: 70ch; }
+.tick-key { width: 2.5px; height: 1rem; background: var(--ink); }
 .line-key { width: 1.5rem; border-top: 2px solid var(--cherry); }
 .line-key-dashed { border-top: 2px dashed var(--ink); }
 

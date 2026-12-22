@@ -8,6 +8,8 @@ Run manually. No API keys needed.
 |---|---|---|---|
 | Flow map, Mexico, Panama | CEPII BACI (reconciled UN Comtrade) | `download_baci.py`, `transform.py` | Yearly, after the January release |
 | Colombia chart | FNC workbooks | `download_fnc.py`, `transform_fnc.py` | Any month |
+| 2026 so far, Colombia | FNC exports workbook | `download_fnc.py`, `transform_ytd.py` | Any month |
+| 2026 so far, Brazil | Comex Stat (Brazilian customs) | `download_comexstat.py`, `transform_ytd.py` | Any month |
 | Brazil chart | Cecafé monthly PDFs | `download_cecafe.py`, `transform_cecafe.py` | Any month |
 
 `build_viz_data.py` turns all of the above into JSON and must run last.
@@ -25,10 +27,13 @@ Run manually. No API keys needed.
     uv run python download_cecafe.py     # skips PDFs already on disk
     uv run python transform_cecafe.py
 
+    uv run python download_comexstat.py
+    uv run python transform_ytd.py       # needs both FNC and Comex Stat
+
     uv run python build_viz_data.py
 
 Each source is independent: to refresh only one, run its two scripts and then
-`build_viz_data.py`, which needs the parquet files of all three.
+`build_viz_data.py`, which needs the parquet files of all of them.
 
 ## New BACI release
 

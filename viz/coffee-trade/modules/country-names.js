@@ -22,7 +22,7 @@ const ISO3_ISO2 = Object.fromEntries(`
 
 const display = {}
 export function countryName(meta, iso3, lang = 'en') {
-  const fallback = meta.countries[iso3]?.name || iso3
+  const fallback = meta?.countries[iso3]?.name || iso3
   const iso2 = ISO3_ISO2[iso3]
   if (!iso2) return fallback
   display[lang] ??= new Intl.DisplayNames([lang], { type: 'region' })

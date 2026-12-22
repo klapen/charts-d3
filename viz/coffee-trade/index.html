@@ -150,6 +150,32 @@
           <li class="flex items-center gap-1.5"><span class="line-key line-key-dashed"></span><span data-en="Exports" data-es="Exportaciones">Exports</span></li>
         </ul>
         <div id="colombia-chart-canvas" class="relative w-full h-[200px] md:h-[200px]"></div>
+
+        <div class="ytd" role="group" aria-labelledby="colombia-ytd-title">
+          <div class="flex flex-wrap gap-2 items-center justify-between mb-2">
+            <h2 id="colombia-ytd-title"></h2>
+            <div class="flex flex-wrap gap-2 text-sm">
+              <select id="colombia-ytd-type" class="btn" aria-label="Coffee type">
+                <option value="all" data-en="All coffee" data-es="Todo el café">All coffee</option>
+                <option value="green" data-en="Green" data-es="Verde">Green</option>
+                <option value="roasted" data-en="Roasted" data-es="Tostado">Roasted</option>
+                <option value="soluble" data-en="Soluble and extracts" data-es="Soluble y extractos">Soluble and extracts</option>
+              </select>
+              <div id="colombia-ytd-measure" class="segmented" role="group" aria-label="Measure">
+                <button data-measure="usd" aria-pressed="true" data-en="Dollars" data-es="Dólares">Dollars</button>
+                <button data-measure="bags" aria-pressed="false" data-en="Bags" data-es="Sacos">Bags</button>
+              </div>
+            </div>
+          </div>
+          <p class="mb-3"
+             data-en="From January to October Colombia shipped 9.6 million bags, 12% fewer than a year earlier, for $4,045M (−3%). Canada, Germany and Belgium bought over a fifth less; Saudi Arabia and France bought more, and Mexico more soluble."
+             data-es="De enero a octubre Colombia despachó 9,6 millones de sacos, 12% menos que un año antes, por $4.045M (−3%). Canadá, Alemania y Bélgica compraron más de una quinta parte menos; Arabia Saudita y Francia compraron más, y México, más soluble.">From January to October Colombia shipped 9.6 million bags, 12% fewer than a year earlier, for $4,045M (−3%). Canada, Germany and Belgium bought over a fifth less; Saudi Arabia and France bought more, and Mexico more soluble.</p>
+          <ul id="colombia-ytd-legend" class="flex flex-wrap gap-4 text-xs text-neutral-400 mb-2"></ul>
+          <div id="colombia-ytd-canvas" class="relative w-full min-h-[352px]"></div>
+          <p class="text-xs text-neutral-500 mt-2"
+             data-en="Source: FNC, provisional values. 60 kg bags of green equivalent. Exporter data for part of a year: not comparable with the map, which ends in 2024."
+             data-es="Fuente: FNC, valores provisionales. Sacos de 60 kg de verde equivalente. Son datos del exportador y de parte del año: no se comparan con el mapa, que llega a 2024.">Source: FNC, provisional values. 60 kg bags of green equivalent. Exporter data for part of a year: not comparable with the map, which ends in 2024.</p>
+        </div>
       </section>
 
       <section id="brazil-chart"
@@ -174,6 +200,32 @@
           </div>
         </div>
         <div id="brazil-chart-canvas" class="relative w-full h-[260px]"></div>
+
+        <div class="ytd" role="group" aria-labelledby="brazil-ytd-title">
+          <div class="flex flex-wrap gap-2 items-center justify-between mb-2">
+            <h2 id="brazil-ytd-title"></h2>
+            <div class="flex flex-wrap gap-2 text-sm">
+              <select id="brazil-ytd-type" class="btn" aria-label="Coffee type">
+                <option value="all" data-en="All coffee" data-es="Todo el café">All coffee</option>
+                <option value="green" data-en="Green" data-es="Verde">Green</option>
+                <option value="roasted" data-en="Roasted" data-es="Tostado">Roasted</option>
+                <option value="soluble" data-en="Soluble and extracts" data-es="Soluble y extractos">Soluble and extracts</option>
+              </select>
+              <div id="brazil-ytd-measure" class="segmented" role="group" aria-label="Measure">
+                <button data-measure="usd" aria-pressed="true" data-en="Dollars" data-es="Dólares">Dollars</button>
+                <button data-measure="bags" aria-pressed="false" data-en="Bags" data-es="Sacos">Bags</button>
+              </div>
+            </div>
+          </div>
+          <p class="mb-3"
+             data-en="From January to November Brazil shipped 38.2 million bags, about the same as a year earlier (+1%), for $13,241M (−8%). Belgium took 51% more bags and Germany 18% fewer. Colombia is now its 7th destination by volume: 1.4 million bags, up 84%."
+             data-es="De enero a noviembre Brasil despachó 38,2 millones de sacos, casi lo mismo que un año antes (+1%), por $13.241M (−8%). Bélgica recibió 51% más sacos y Alemania 18% menos. Colombia ya es su 7.º destino por volumen: 1,4 millones de sacos, 84% más.">From January to November Brazil shipped 38.2 million bags, about the same as a year earlier (+1%), for $13,241M (−8%). Belgium took 51% more bags and Germany 18% fewer. Colombia is now its 7th destination by volume: 1.4 million bags, up 84%.</p>
+          <ul id="brazil-ytd-legend" class="flex flex-wrap gap-4 text-xs text-neutral-400 mb-2"></ul>
+          <div id="brazil-ytd-canvas" class="relative w-full min-h-[352px]"></div>
+          <p class="text-xs text-neutral-500 mt-2"
+             data-en="Source: Comex Stat, Brazilian customs. 60 kg bags of green equivalent (roasted ×1.19, soluble ×2.6). The total is 2% below Cecafé's, used in the chart above."
+             data-es="Fuente: Comex Stat, aduana de Brasil. Sacos de 60 kg de verde equivalente (tostado ×1,19, soluble ×2,6). El total es 2% menor que el de Cecafé, usado en la gráfica de arriba.">Source: Comex Stat, Brazilian customs. 60 kg bags of green equivalent (roasted ×1.19, soluble ×2.6). The total is 2% below Cecafé's, used in the chart above.</p>
+        </div>
       </section>
 
       <section id="narrative">
@@ -410,86 +462,126 @@
         </article>
 
         <article data-panel="corridors" data-lang="en" class="narrative-panel" hidden>
-          <h2 class="text-lg font-semibold text-neutral-100 mb-2">Three corridors, three stories</h2>
-          <p class="text-neutral-400 mb-4">China, South Korea and Japan are at very different points in their coffee market lifecycle. Colombia needs a different play in each.</p>
+          <h2 class="text-lg font-semibold text-neutral-100 mb-2">Four Asian markets, four different jobs</h2>
+          <p class="text-neutral-400 mb-4">Japan, South Korea and China already buy $522M of Colombian coffee between them from January to October 2026. The Philippines buys almost none, but it is one of the world's big soluble markets and Colombian soluble is gaining ground there.</p>
 
-          <h3 class="font-semibold text-neutral-100 mt-2 mb-1">🇨🇳 China &mdash; explosive growth, and Colombia is now #2</h3>
-          <p class="mb-2">Market: $207M &rarr; $851M (+310%). Green volume tripled in 10 years (49kt &rarr; 162kt): real new demand on top of the re-pricing. Colombia's share went from 4% to 18%.</p>
+          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">The four side by side</h3>
           <div class="overflow-x-auto mb-3">
             <table class="w-full text-xs">
               <thead class="text-neutral-500">
-                <tr><th class="text-left py-1 pr-2">Supplier</th>
-                    <th class="text-right py-1 px-2">2015&rarr;2024 gain</th>
-                    <th class="text-right py-1 pl-2">2024 unit price</th></tr>
+                <tr><th class="text-left py-1 px-2">Market</th><th class="text-right py-1 px-2">Imports, 2024</th><th class="text-right py-1 px-2">Colombian share</th><th class="text-right py-1 px-2">Colombian sales, Jan&ndash;Oct 2026</th><th class="text-right py-1 px-2">Change in a year</th></tr>
               </thead>
               <tbody class="text-neutral-300">
-                <tr><td>Brazil</td><td class="text-right tabular-nums">+$210M</td><td class="text-right tabular-nums">$3.66/kg</td></tr>
-                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">+$141M</td><td class="text-right tabular-nums">$4.71/kg</td></tr>
-                <tr><td>Ethiopia</td><td class="text-right tabular-nums">+$97M</td><td class="text-right tabular-nums">$6.31/kg</td></tr>
-                <tr><td>Vietnam</td><td class="text-right tabular-nums">+$42M</td><td class="text-right tabular-nums">$4.18/kg</td></tr>
-                <tr><td>Panama (Geisha)</td><td class="text-right tabular-nums">+$4M</td><td class="text-right tabular-nums">$22.13/kg</td></tr>
+                <tr><td>Japan</td><td class="text-right tabular-nums">$1,720M</td><td class="text-right tabular-nums">11%</td><td class="text-right tabular-nums">$218M</td><td class="text-right tabular-nums">&minus;3%</td></tr>
+                <tr><td>South Korea</td><td class="text-right tabular-nums">$1,222M</td><td class="text-right tabular-nums">12%</td><td class="text-right tabular-nums">$174M</td><td class="text-right tabular-nums">+6%</td></tr>
+                <tr><td>China</td><td class="text-right tabular-nums">$851M</td><td class="text-right tabular-nums">18%</td><td class="text-right tabular-nums">$130M</td><td class="text-right tabular-nums">&minus;2%</td></tr>
+                <tr><td>Philippines</td><td class="text-right tabular-nums">$234M</td><td class="text-right tabular-nums">0.1%</td><td class="text-right tabular-nums">$3.9M</td><td class="text-right tabular-nums">&times;2.8</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="mb-3 text-neutral-400">Growth isn't guaranteed: FNC shows Colombian volume to China falling from 539k bags in 2023 to 365k in 2025. On price Colombia is in no-man's land: too pricey to beat Brazil on bulk, not premium enough to beat Ethiopia on story or Panama on ceiling. Push premium varietals (Geisha, Pink Bourbon, Sidra) into the Ethiopian price tier &mdash; not the Brazilian one.</p>
-
-          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">🇰🇷 South Korea &mdash; the cleanest opportunity</h3>
-          <p class="mb-2">Market: $519M &rarr; $1,222M (+136%). Roasted imports more than tripled: $107M &rarr; $384M. Korea already pays for European value-add.</p>
+          <p class="mb-3 text-xs text-neutral-500">Imports and share: green and roasted only (BACI). Colombian sales: all types, soluble included (FNC).</p>
           <div class="overflow-x-auto mb-3">
             <table class="w-full text-xs">
               <thead class="text-neutral-500">
-                <tr><th class="text-left py-1 pr-2">Supplier 2024</th>
-                    <th class="text-right py-1 px-2">Value</th>
-                    <th class="text-right py-1 pl-2">Unit price</th></tr>
+                <tr><th class="text-left py-1 px-2">Tariff on Colombian coffee</th><th class="text-right py-1 px-2">Green</th><th class="text-right py-1 px-2">Roasted</th><th class="text-right py-1 px-2">Soluble</th><th class="text-left py-1 px-2">Who has the edge</th></tr>
               </thead>
               <tbody class="text-neutral-300">
-                <tr><td>Brazil</td><td class="text-right tabular-nums">$254M</td><td class="text-right tabular-nums">$4.37/kg <span class="text-neutral-500">green</span></td></tr>
-                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">$151M</td><td class="text-right tabular-nums">$5.16/kg <span class="text-neutral-500">green</span></td></tr>
-                <tr><td>USA</td><td class="text-right tabular-nums">$141M</td><td class="text-right tabular-nums">$13.27/kg <span class="text-neutral-500">roasted</span></td></tr>
-                <tr><td>Switzerland</td><td class="text-right tabular-nums">$133M</td><td class="text-right tabular-nums">$36.01/kg <span class="text-neutral-500">capsules</span></td></tr>
-                <tr><td>Vietnam</td><td class="text-right tabular-nums">$129M</td><td class="text-right tabular-nums">$4.34/kg <span class="text-neutral-500">green</span></td></tr>
-                <tr><td>Italy</td><td class="text-right tabular-nums">$49M</td><td class="text-right tabular-nums">$21.61/kg <span class="text-neutral-500">roasted</span></td></tr>
+                <tr><td>South Korea</td><td class="text-right tabular-nums">0%</td><td class="text-right tabular-nums">0%</td><td class="text-right tabular-nums">0%</td><td>Nobody on roasted: Colombia pays 0% by treaty, and so does the USA</td></tr>
+                <tr><td>Japan</td><td class="text-right tabular-nums">0%</td><td class="text-right tabular-nums">12%</td><td class="text-right tabular-nums">varies</td><td>Green is equal for all; Vietnam, Mexico and Peru pay 0% on roasted</td></tr>
+                <tr><td>China</td><td class="text-right tabular-nums">8%</td><td class="text-right tabular-nums">15%</td><td class="text-right tabular-nums">12%</td><td>Africa: 0% since May 2026</td></tr>
+                <tr><td>Philippines</td><td class="text-right tabular-nums">30&ndash;40%</td><td class="text-right tabular-nums">40%</td><td class="text-right tabular-nums">30&ndash;45%</td><td>Vietnam, Indonesia and Malaysia: 0%</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="mb-3 text-neutral-400">Koreans pay <strong class="text-neutral-200">$36/kg</strong> for Swiss-roasted coffee, mostly capsules, and <strong class="text-neutral-200">$5.16/kg</strong> for green Colombian beans. That is a gap of <strong class="text-emerald-400">~$31/kg</strong>, before roasting and packaging costs, that you could fight for a piece of. No dominant local roaster monopoly, KOR&ndash;COL FTA tariffs favor you. This is the market for roasted-at-origin.</p>
 
-          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">🇯🇵 Japan &mdash; structural decline, defend the specialty pocket</h3>
-          <p class="mb-2">Market: $1,515M &rarr; $1,720M (+14% in value, but volume <strong class="text-rose-400">&minus;16%</strong>). Roasted barely moves. Demographically shrinking.</p>
+          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">🇰🇷 South Korea: the best access, for green and extracts</h3>
+          <p class="mb-3">The market grew from $519M to $1,222M in ten years, and Colombia is its second supplier. Colombian green went from 21 to 29 thousand tonnes (2015&ndash;2024). In 2025 FNC recorded $186M of green, 45% more than in 2024, almost all of it price: bags rose 4%. So far in 2026 green bags are down 9%, while soluble and extracts are up 70% in value, to $16M.</p>
           <div class="overflow-x-auto mb-3">
             <table class="w-full text-xs">
               <thead class="text-neutral-500">
-                <tr><th class="text-left py-1 pr-2">Supplier</th>
-                    <th class="text-right py-1 px-2">2015</th>
-                    <th class="text-right py-1 px-2">2024</th>
-                    <th class="text-right py-1 pl-2">&Delta;</th></tr>
+                <tr><th class="text-left py-1 px-2">Supplier, 2024</th><th class="text-right py-1 px-2">Value</th><th class="text-right py-1 px-2">Price per kg</th></tr>
               </thead>
               <tbody class="text-neutral-300">
-                <tr><td>Vietnam</td><td class="text-right tabular-nums">$157M</td><td class="text-right tabular-nums">$376M</td><td class="text-right tabular-nums text-emerald-400">+$219M</td></tr>
-                <tr><td>Brazil</td><td class="text-right tabular-nums">$468M</td><td class="text-right tabular-nums">$541M</td><td class="text-right tabular-nums text-emerald-400">+$73M</td></tr>
-                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">$286M</td><td class="text-right tabular-nums">$182M</td><td class="text-right tabular-nums text-rose-400">&minus;$104M</td></tr>
-                <tr><td>Guatemala</td><td class="text-right tabular-nums">$132M</td><td class="text-right tabular-nums">$97M</td><td class="text-right tabular-nums text-rose-400">&minus;$35M</td></tr>
-                <tr><td>Indonesia</td><td class="text-right tabular-nums">$112M</td><td class="text-right tabular-nums">$94M</td><td class="text-right tabular-nums text-rose-400">&minus;$18M</td></tr>
+                <tr><td>Brazil</td><td class="text-right tabular-nums">$254M</td><td class="text-right tabular-nums">$4.37 green</td></tr>
+                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">$151M</td><td class="text-right tabular-nums">$5.16 green</td></tr>
+                <tr><td>USA</td><td class="text-right tabular-nums">$141M</td><td class="text-right tabular-nums">$13.24 roasted</td></tr>
+                <tr><td>Switzerland</td><td class="text-right tabular-nums">$133M</td><td class="text-right tabular-nums">$36.01 roasted</td></tr>
+                <tr><td>Vietnam</td><td class="text-right tabular-nums">$129M</td><td class="text-right tabular-nums">$3.98 green</td></tr>
+                <tr><td>Ethiopia</td><td class="text-right tabular-nums">$117M</td><td class="text-right tabular-nums">$5.92 green</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="mb-3 text-neutral-400">Colombia's $104M decline in Japan is its largest loss in any market since 2015 &mdash; while Vietnam more than doubled its sales with cheap robusta, the bean of canned and convenience coffee. Don't fight to recover that volume. Defend specialty (Maruyama, Onibus, Glitch&hellip;) and treat Japan as a brand-prestige market.</p>
+          <p class="mb-3"><strong>We no longer call it the market for roasting at origin.</strong> Korea bought $384M of roasted coffee in 2024, but only $0.2M from Colombia, even with a 0% tariff. The $36 paid for Swiss coffee mostly buys capsules and a brand, not the roasting. The tariff isn't the obstacle, so a roasted launch needs a Korean brand or distributor first.</p>
 
-          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">Strategic summary</h3>
-          <div class="overflow-x-auto">
+          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">🇯🇵 Japan: still the largest of the four, and the most eroded</h3>
+          <p class="mb-3">Colombia's sales fell from $286M to $182M between 2015 and 2024, its largest loss in any market, and its green volume from 78 to 35 thousand tonnes. Japan itself imports 16% less green. Vietnam gained the most.</p>
+          <div class="overflow-x-auto mb-3">
             <table class="w-full text-xs">
               <thead class="text-neutral-500">
-                <tr><th class="text-left py-1 pr-2">Market</th>
-                    <th class="text-left py-1 px-2">Play</th>
-                    <th class="text-left py-1 pl-2">Priority</th></tr>
+                <tr><th class="text-left py-1 px-2">Supplier</th><th class="text-right py-1 px-2">2015</th><th class="text-right py-1 px-2">2024</th><th class="text-right py-1 px-2">Change</th></tr>
               </thead>
               <tbody class="text-neutral-300">
-                <tr><td><strong>South Korea</strong></td><td>Roasted-at-origin attack on Swiss/Italian re-exports</td><td class="text-emerald-400">#1</td></tr>
-                <tr><td><strong>China</strong></td><td>Premium varietal positioning &mdash; fight Ethiopia, not Brazil</td><td class="text-emerald-400">#2</td></tr>
-                <tr><td><strong>Japan</strong></td><td>Specialty defense only &mdash; hold the high end</td><td class="text-amber-400">maintenance</td></tr>
+                <tr><td>Brazil</td><td class="text-right tabular-nums">$468M</td><td class="text-right tabular-nums">$541M</td><td class="text-right tabular-nums">+$73M</td></tr>
+                <tr><td>Vietnam</td><td class="text-right tabular-nums">$157M</td><td class="text-right tabular-nums">$376M</td><td class="text-right tabular-nums">+$219M</td></tr>
+                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">$286M</td><td class="text-right tabular-nums">$182M</td><td class="text-right tabular-nums">&minus;$104M</td></tr>
+                <tr><td>Ethiopia</td><td class="text-right tabular-nums">$74M</td><td class="text-right tabular-nums">$106M</td><td class="text-right tabular-nums">+$32M</td></tr>
+                <tr><td>Guatemala</td><td class="text-right tabular-nums">$132M</td><td class="text-right tabular-nums">$97M</td><td class="text-right tabular-nums">&minus;$35M</td></tr>
               </tbody>
             </table>
           </div>
+          <p class="mb-3">The fall paused in 2025: 644 thousand bags of green against 568 thousand in 2024. It did not last: January to October 2026 is 12% below the same months of 2025. Soluble and extracts do grow, to $22M (+15%). The job here is to keep the buyers Colombia has, with green of defined quality, and to push extracts. Roasted starts 12% behind.</p>
+
+          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">🇨🇳 China: large and growing, but no longer easy</h3>
+          <p class="mb-3">Imports went from $207M to $851M, and green tripled from 49 to 162 thousand tonnes. Colombia rose from 4% to 18% and is the second supplier. But it peaked in 2023: 530 thousand bags of green that year, 466 in 2024 and 348 in 2025. In 2026 volume has settled (&minus;2% to October) at about $7.10 per kg, against $4.21 in 2024.</p>
+          <div class="overflow-x-auto mb-3">
+            <table class="w-full text-xs">
+              <thead class="text-neutral-500">
+                <tr><th class="text-left py-1 px-2">Supplier</th><th class="text-right py-1 px-2">Gain, 2015&ndash;2024</th><th class="text-right py-1 px-2">Green price per kg, 2024</th></tr>
+              </thead>
+              <tbody class="text-neutral-300">
+                <tr><td>Brazil</td><td class="text-right tabular-nums">+$210M</td><td class="text-right tabular-nums">$3.66</td></tr>
+                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">+$141M</td><td class="text-right tabular-nums">$4.68</td></tr>
+                <tr><td>Ethiopia</td><td class="text-right tabular-nums">+$97M</td><td class="text-right tabular-nums">$6.31</td></tr>
+                <tr><td>Vietnam</td><td class="text-right tabular-nums">+$42M</td><td class="text-right tabular-nums">$3.96</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mb-3"><strong>We no longer advise taking on Ethiopia.</strong> Since May 2026 China charges 0% to 53 African countries, for two years, and 8% to Colombia. Chasing Ethiopia's price tier now starts 8 points behind. It makes more sense to sell washed coffee of steady quality to chains and roasters under longer contracts, and keep rare varieties for small lots.</p>
+
+          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">🇵🇭 Philippines: a soluble market behind a tariff wall</h3>
+          <p class="mb-3">It imported $234M of green and roasted coffee in 2024, three times as much as in 2015, plus $180M of soluble; in 2025, $251M and $210M. Vietnam, Indonesia and Malaysia supply 93% of the green and roasted, and pay no tariff. Colombia would pay 30% to 45%.</p>
+          <div class="overflow-x-auto mb-3">
+            <table class="w-full text-xs">
+              <thead class="text-neutral-500">
+                <tr><th class="text-left py-1 px-2">Supplier, 2024 (green and roasted)</th><th class="text-right py-1 px-2">Value</th><th class="text-right py-1 px-2">Share</th></tr>
+              </thead>
+              <tbody class="text-neutral-300">
+                <tr><td>Vietnam</td><td class="text-right tabular-nums">$154M</td><td class="text-right tabular-nums">66%</td></tr>
+                <tr><td>Indonesia</td><td class="text-right tabular-nums">$43M</td><td class="text-right tabular-nums">18%</td></tr>
+                <tr><td>Malaysia</td><td class="text-right tabular-nums">$22M</td><td class="text-right tabular-nums">9%</td></tr>
+                <tr><td>Switzerland</td><td class="text-right tabular-nums">$6M</td><td class="text-right tabular-nums">2%</td></tr>
+                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">$0.3M</td><td class="text-right tabular-nums">0.1%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mb-3">Even so, Colombian soluble is getting in: $3.9M from January to October 2026, against $1.0M a year earlier, with shipments every month from January to September. It sells for an estimated $36 per kg of product; the Philippines pays $11 on average for its soluble. That is a premium niche, not a volume market. Green is almost nil: three bags so far this year.</p>
+          <p class="mb-3">Roasted is worth watching: imports went from 818 to 3,168 tonnes between 2020 and 2025. With a 40% tariff, Colombia can only compete there on origin and brand.</p>
+
+          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">What to do in each</h3>
+          <div class="overflow-x-auto mb-3">
+            <table class="w-full text-xs">
+              <thead class="text-neutral-500">
+                <tr><th class="text-left py-1 px-2">Market</th><th class="text-left py-1 px-2">Move</th><th class="text-left py-1 px-2">Priority</th></tr>
+              </thead>
+              <tbody class="text-neutral-300">
+                <tr><td><strong>South Korea</strong></td><td>Specialty green and extracts, using the 0% tariff. Roasted only with a local partner</td><td>1</td></tr>
+                <tr><td><strong>China</strong></td><td>Longer contracts for washed green. Do not compete with Africa on price</td><td>2</td></tr>
+                <tr><td><strong>Japan</strong></td><td>Hold current buyers; grow in extracts</td><td>3: defend</td></tr>
+                <tr><td><strong>Philippines</strong></td><td>Premium soluble; ask about access to the 30% quota</td><td>4: explore</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-neutral-500">Sources: BACI (CEPII), 2015&ndash;2024, 2024 preliminary; FNC to October 2026, provisional values; <a class="underline" target="_blank" rel="noopener" href="https://comtradeplus.un.org/">UN Comtrade</a> for Philippine soluble in 2024. Tariffs: <a class="underline" target="_blank" rel="noopener" href="https://wits.worldbank.org/">WITS</a>, general rates of 2023 and preferences of 2021; <a class="underline" target="_blank" rel="noopener" href="https://www.gov.br/agricultura/pt-br/assuntos/relacoes-internacionais/adidos-agricolas/filipinas/FILIPINASCAFBRASILEIRONASFILIPINAS_UMMERCADOEMTRANSFORMAOEOPORTUNIDADESPARACAFSESPECIAIS.pdf">Brazilian agriculture attach&eacute; in Manila</a> (August 2026) for the Philippines; <a class="underline" target="_blank" rel="noopener" href="https://english.shanghai.gov.cn/en-Latest-WhatsNew/20260522/222a68949bd6444c917a527b520519be.html">Shanghai government</a> for China and Africa. Confirm the rate with a customs agent before quoting.</p>
         </article>
 
         <article data-panel="insights" data-lang="es" class="narrative-panel" hidden>
@@ -869,86 +961,126 @@
         </article>
 
         <article data-panel="corridors" data-lang="es" class="narrative-panel" hidden>
-          <h2 class="text-lg font-semibold text-neutral-100 mb-2">Tres corredores, tres historias</h2>
-          <p class="text-neutral-400 mb-4">China, Corea del Sur y Jap&oacute;n est&aacute;n en puntos muy distintos del ciclo de vida del mercado del caf&eacute;. Colombia necesita una jugada diferente en cada uno.</p>
+          <h2 class="text-lg font-semibold text-neutral-100 mb-2">Cuatro mercados de Asia, cuatro tareas distintas</h2>
+          <p class="text-neutral-400 mb-4">Japón, Corea del Sur y China compraron entre los tres $522M de café colombiano de enero a octubre de 2026. Filipinas casi no compra, pero es uno de los grandes mercados de soluble del mundo y el soluble colombiano se está abriendo paso.</p>
 
-          <h3 class="font-semibold text-neutral-100 mt-2 mb-1">🇨🇳 China &mdash; crecimiento explosivo, y Colombia ya es #2</h3>
-          <p class="mb-2">Mercado: $207M &rarr; $851M (+310%). El volumen de verde se triplicó en 10 años (49kt &rarr; 162kt): demanda nueva real, además de la re-fijación de precio. La participación de Colombia pasó de 4% a 18%.</p>
+          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">Los cuatro, lado a lado</h3>
           <div class="overflow-x-auto mb-3">
             <table class="w-full text-xs">
               <thead class="text-neutral-500">
-                <tr><th class="text-left py-1 pr-2">Proveedor</th>
-                    <th class="text-right py-1 px-2">Ganancia 2015&rarr;2024</th>
-                    <th class="text-right py-1 pl-2">Precio unitario 2024</th></tr>
+                <tr><th class="text-left py-1 px-2">Mercado</th><th class="text-right py-1 px-2">Importaciones, 2024</th><th class="text-right py-1 px-2">Participación de Colombia</th><th class="text-right py-1 px-2">Ventas de Colombia, ene&ndash;oct 2026</th><th class="text-right py-1 px-2">Cambio en un año</th></tr>
               </thead>
               <tbody class="text-neutral-300">
-                <tr><td>Brasil</td><td class="text-right tabular-nums">+$210M</td><td class="text-right tabular-nums">$3,66/kg</td></tr>
-                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">+$141M</td><td class="text-right tabular-nums">$4,71/kg</td></tr>
-                <tr><td>Etiopía</td><td class="text-right tabular-nums">+$97M</td><td class="text-right tabular-nums">$6,31/kg</td></tr>
-                <tr><td>Vietnam</td><td class="text-right tabular-nums">+$42M</td><td class="text-right tabular-nums">$4,18/kg</td></tr>
-                <tr><td>Panamá (Geisha)</td><td class="text-right tabular-nums">+$4M</td><td class="text-right tabular-nums">$22,13/kg</td></tr>
+                <tr><td>Japón</td><td class="text-right tabular-nums">$1.720M</td><td class="text-right tabular-nums">11%</td><td class="text-right tabular-nums">$218M</td><td class="text-right tabular-nums">&minus;3%</td></tr>
+                <tr><td>Corea del Sur</td><td class="text-right tabular-nums">$1.222M</td><td class="text-right tabular-nums">12%</td><td class="text-right tabular-nums">$174M</td><td class="text-right tabular-nums">+6%</td></tr>
+                <tr><td>China</td><td class="text-right tabular-nums">$851M</td><td class="text-right tabular-nums">18%</td><td class="text-right tabular-nums">$130M</td><td class="text-right tabular-nums">&minus;2%</td></tr>
+                <tr><td>Filipinas</td><td class="text-right tabular-nums">$234M</td><td class="text-right tabular-nums">0,1%</td><td class="text-right tabular-nums">$3,9M</td><td class="text-right tabular-nums">&times;2,8</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="mb-3 text-neutral-400">El crecimiento no está garantizado: según la FNC, el volumen colombiano a China cayó de 539 mil sacos en 2023 a 365 mil en 2025. En precio, Colombia está en tierra de nadie: muy cara para ganarle a Brasil en volumen, no lo suficientemente premium para ganarle a Etiop&iacute;a en historia o a Panam&aacute; en el techo de precio. Empuja varietales premium (Geisha, Pink Bourbon, Sidra) al rango de precio etiope &mdash; no al brasile&ntilde;o.</p>
-
-          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">🇰🇷 Corea del Sur &mdash; la oportunidad m&aacute;s limpia</h3>
-          <p class="mb-2">Mercado: $519M &rarr; $1.222M (+136%). Las importaciones de tostado se multiplicaron por 3,6: $107M &rarr; $384M. Corea ya paga por el valor agregado europeo.</p>
+          <p class="mb-3 text-xs text-neutral-500">Importaciones y participación: solo verde y tostado (BACI). Ventas de Colombia: todos los tipos, con soluble (FNC).</p>
           <div class="overflow-x-auto mb-3">
             <table class="w-full text-xs">
               <thead class="text-neutral-500">
-                <tr><th class="text-left py-1 pr-2">Proveedor 2024</th>
-                    <th class="text-right py-1 px-2">Valor</th>
-                    <th class="text-right py-1 pl-2">Precio unitario</th></tr>
+                <tr><th class="text-left py-1 px-2">Arancel al café colombiano</th><th class="text-right py-1 px-2">Verde</th><th class="text-right py-1 px-2">Tostado</th><th class="text-right py-1 px-2">Soluble</th><th class="text-left py-1 px-2">Quién tiene ventaja</th></tr>
               </thead>
               <tbody class="text-neutral-300">
-                <tr><td>Brasil</td><td class="text-right tabular-nums">$254M</td><td class="text-right tabular-nums">$4,37/kg <span class="text-neutral-500">verde</span></td></tr>
-                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">$151M</td><td class="text-right tabular-nums">$5,16/kg <span class="text-neutral-500">verde</span></td></tr>
-                <tr><td>EE.UU.</td><td class="text-right tabular-nums">$141M</td><td class="text-right tabular-nums">$13,27/kg <span class="text-neutral-500">tostado</span></td></tr>
-                <tr><td>Suiza</td><td class="text-right tabular-nums">$133M</td><td class="text-right tabular-nums">$36,01/kg <span class="text-neutral-500">cápsulas</span></td></tr>
-                <tr><td>Vietnam</td><td class="text-right tabular-nums">$129M</td><td class="text-right tabular-nums">$4,34/kg <span class="text-neutral-500">verde</span></td></tr>
-                <tr><td>Italia</td><td class="text-right tabular-nums">$49M</td><td class="text-right tabular-nums">$21,61/kg <span class="text-neutral-500">tostado</span></td></tr>
+                <tr><td>Corea del Sur</td><td class="text-right tabular-nums">0%</td><td class="text-right tabular-nums">0%</td><td class="text-right tabular-nums">0%</td><td>Nadie en tostado: Colombia paga 0% por tratado, y EE. UU. también</td></tr>
+                <tr><td>Japón</td><td class="text-right tabular-nums">0%</td><td class="text-right tabular-nums">12%</td><td class="text-right tabular-nums">varía</td><td>El verde es igual para todos; Vietnam, México y Perú pagan 0% en tostado</td></tr>
+                <tr><td>China</td><td class="text-right tabular-nums">8%</td><td class="text-right tabular-nums">15%</td><td class="text-right tabular-nums">12%</td><td>África: 0% desde mayo de 2026</td></tr>
+                <tr><td>Filipinas</td><td class="text-right tabular-nums">30&ndash;40%</td><td class="text-right tabular-nums">40%</td><td class="text-right tabular-nums">30&ndash;45%</td><td>Vietnam, Indonesia y Malasia: 0%</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="mb-3 text-neutral-400">Los coreanos pagan <strong class="text-neutral-200">$36/kg</strong> por café tostado en Suiza, sobre todo cápsulas, y <strong class="text-neutral-200">$5,16/kg</strong> por grano verde colombiano. Es una brecha de <strong class="text-emerald-400">~$31/kg</strong>, antes de costos de tueste y empaque, de la que podrías pelear una parte. Sin tostador local dominante, los aranceles del TLC Corea&ndash;Colombia te favorecen. Este es el mercado para tostar en origen.</p>
 
-          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">🇯🇵 Jap&oacute;n &mdash; declive estructural, defiende el nicho de especialidad</h3>
-          <p class="mb-2">Mercado: $1.515M &rarr; $1.720M (+14% en valor, pero volumen <strong class="text-rose-400">&minus;16%</strong>). El tostado apenas se mueve. Mercado en contracción demográfica.</p>
+          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">🇰🇷 Corea del Sur: el mejor acceso, para verde y extractos</h3>
+          <p class="mb-3">El mercado pasó de $519M a $1.222M en diez años y Colombia es su segundo proveedor. El verde colombiano subió de 21 a 29 mil toneladas (2015&ndash;2024). En 2025 la FNC registró $186M de verde, 45% más que en 2024, casi todo por precio: los sacos subieron 4%. En lo que va de 2026 los sacos de verde bajan 9%, mientras el soluble y los extractos suben 70% en valor, a $16M.</p>
           <div class="overflow-x-auto mb-3">
             <table class="w-full text-xs">
               <thead class="text-neutral-500">
-                <tr><th class="text-left py-1 pr-2">Proveedor</th>
-                    <th class="text-right py-1 px-2">2015</th>
-                    <th class="text-right py-1 px-2">2024</th>
-                    <th class="text-right py-1 pl-2">&Delta;</th></tr>
+                <tr><th class="text-left py-1 px-2">Proveedor, 2024</th><th class="text-right py-1 px-2">Valor</th><th class="text-right py-1 px-2">Precio por kg</th></tr>
               </thead>
               <tbody class="text-neutral-300">
-                <tr><td>Vietnam</td><td class="text-right tabular-nums">$157M</td><td class="text-right tabular-nums">$376M</td><td class="text-right tabular-nums text-emerald-400">+$219M</td></tr>
-                <tr><td>Brasil</td><td class="text-right tabular-nums">$468M</td><td class="text-right tabular-nums">$541M</td><td class="text-right tabular-nums text-emerald-400">+$73M</td></tr>
-                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">$286M</td><td class="text-right tabular-nums">$182M</td><td class="text-right tabular-nums text-rose-400">&minus;$104M</td></tr>
-                <tr><td>Guatemala</td><td class="text-right tabular-nums">$132M</td><td class="text-right tabular-nums">$97M</td><td class="text-right tabular-nums text-rose-400">&minus;$35M</td></tr>
-                <tr><td>Indonesia</td><td class="text-right tabular-nums">$112M</td><td class="text-right tabular-nums">$94M</td><td class="text-right tabular-nums text-rose-400">&minus;$18M</td></tr>
+                <tr><td>Brasil</td><td class="text-right tabular-nums">$254M</td><td class="text-right tabular-nums">$4,37 verde</td></tr>
+                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">$151M</td><td class="text-right tabular-nums">$5,16 verde</td></tr>
+                <tr><td>EE. UU.</td><td class="text-right tabular-nums">$141M</td><td class="text-right tabular-nums">$13,24 tostado</td></tr>
+                <tr><td>Suiza</td><td class="text-right tabular-nums">$133M</td><td class="text-right tabular-nums">$36,01 tostado</td></tr>
+                <tr><td>Vietnam</td><td class="text-right tabular-nums">$129M</td><td class="text-right tabular-nums">$3,98 verde</td></tr>
+                <tr><td>Etiopía</td><td class="text-right tabular-nums">$117M</td><td class="text-right tabular-nums">$5,92 verde</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="mb-3 text-neutral-400">La caída de $104M de Colombia en Japón es su mayor pérdida en cualquier mercado desde 2015 &mdash; mientras Vietnam más que duplicó sus ventas con robusta barato, el grano del café enlatado y de conveniencia. No pelees por recuperar ese volumen. Defiende el segmento de especialidad (Maruyama, Onibus, Glitch&hellip;) y trata a Japón como un mercado de prestigio de marca.</p>
+          <p class="mb-3"><strong>Ya no lo presentamos como el mercado para tostar en origen.</strong> Corea compró $384M de tostado en 2024, pero solo $0,2M a Colombia, aun con arancel de 0%. Los $36 que paga por el café suizo compran sobre todo cápsulas y marca, no el tueste. El arancel no es el obstáculo: para lanzar tostado hace falta primero una marca o un distribuidor coreano.</p>
 
-          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">Resumen estrat&eacute;gico</h3>
-          <div class="overflow-x-auto">
+          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">🇯🇵 Japón: todavía el mayor de los cuatro, y el más erosionado</h3>
+          <p class="mb-3">Las ventas de Colombia cayeron de $286M a $182M entre 2015 y 2024, su mayor pérdida en cualquier mercado, y su volumen de verde de 78 a 35 mil toneladas. Japón mismo importa 16% menos verde. Vietnam fue el que más ganó.</p>
+          <div class="overflow-x-auto mb-3">
             <table class="w-full text-xs">
               <thead class="text-neutral-500">
-                <tr><th class="text-left py-1 pr-2">Mercado</th>
-                    <th class="text-left py-1 px-2">Jugada</th>
-                    <th class="text-left py-1 pl-2">Prioridad</th></tr>
+                <tr><th class="text-left py-1 px-2">Proveedor</th><th class="text-right py-1 px-2">2015</th><th class="text-right py-1 px-2">2024</th><th class="text-right py-1 px-2">Cambio</th></tr>
               </thead>
               <tbody class="text-neutral-300">
-                <tr><td><strong>Corea del Sur</strong></td><td>Ataque de tostado en origen contra las re-exportaciones suizas/italianas</td><td class="text-emerald-400">#1</td></tr>
-                <tr><td><strong>China</strong></td><td>Posicionamiento de varietales premium &mdash; pelea contra Etiop&iacute;a, no contra Brasil</td><td class="text-emerald-400">#2</td></tr>
-                <tr><td><strong>Jap&oacute;n</strong></td><td>Solo defensa en especialidad &mdash; mant&eacute;n la gama alta</td><td class="text-amber-400">mantenimiento</td></tr>
+                <tr><td>Brasil</td><td class="text-right tabular-nums">$468M</td><td class="text-right tabular-nums">$541M</td><td class="text-right tabular-nums">+$73M</td></tr>
+                <tr><td>Vietnam</td><td class="text-right tabular-nums">$157M</td><td class="text-right tabular-nums">$376M</td><td class="text-right tabular-nums">+$219M</td></tr>
+                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">$286M</td><td class="text-right tabular-nums">$182M</td><td class="text-right tabular-nums">&minus;$104M</td></tr>
+                <tr><td>Etiopía</td><td class="text-right tabular-nums">$74M</td><td class="text-right tabular-nums">$106M</td><td class="text-right tabular-nums">+$32M</td></tr>
+                <tr><td>Guatemala</td><td class="text-right tabular-nums">$132M</td><td class="text-right tabular-nums">$97M</td><td class="text-right tabular-nums">&minus;$35M</td></tr>
               </tbody>
             </table>
           </div>
+          <p class="mb-3">La caída hizo una pausa en 2025: 644 mil sacos de verde frente a 568 mil en 2024. No duró: enero a octubre de 2026 está 12% por debajo de los mismos meses de 2025. El soluble y los extractos sí crecen, a $22M (+15%). La tarea aquí es conservar a los compradores que ya tiene, con verde de calidad definida, y empujar los extractos. El tostado arranca con 12% en contra.</p>
+
+          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">🇨🇳 China: grande y en crecimiento, pero ya no es fácil</h3>
+          <p class="mb-3">Las importaciones pasaron de $207M a $851M y el verde se triplicó, de 49 a 162 mil toneladas. Colombia subió de 4% a 18% y es el segundo proveedor. Pero su pico fue 2023: 530 mil sacos de verde ese año, 466 en 2024 y 348 en 2025. En 2026 el volumen se estabilizó (&minus;2% a octubre), a unos $7,10 por kg, frente a $4,21 en 2024.</p>
+          <div class="overflow-x-auto mb-3">
+            <table class="w-full text-xs">
+              <thead class="text-neutral-500">
+                <tr><th class="text-left py-1 px-2">Proveedor</th><th class="text-right py-1 px-2">Ganancia, 2015&ndash;2024</th><th class="text-right py-1 px-2">Precio del verde por kg, 2024</th></tr>
+              </thead>
+              <tbody class="text-neutral-300">
+                <tr><td>Brasil</td><td class="text-right tabular-nums">+$210M</td><td class="text-right tabular-nums">$3,66</td></tr>
+                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">+$141M</td><td class="text-right tabular-nums">$4,68</td></tr>
+                <tr><td>Etiopía</td><td class="text-right tabular-nums">+$97M</td><td class="text-right tabular-nums">$6,31</td></tr>
+                <tr><td>Vietnam</td><td class="text-right tabular-nums">+$42M</td><td class="text-right tabular-nums">$3,96</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mb-3"><strong>Ya no aconsejamos pelearle a Etiopía.</strong> Desde mayo de 2026 China cobra 0% a 53 países africanos, por dos años, y 8% a Colombia. Perseguir el rango de precio de Etiopía arranca ahora 8 puntos atrás. Tiene más sentido vender café lavado de calidad constante a cadenas y tostadores, con contratos más largos, y dejar las variedades raras para lotes pequeños.</p>
+
+          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">🇵🇭 Filipinas: un mercado de soluble detrás de un muro arancelario</h3>
+          <p class="mb-3">Importó $234M de verde y tostado en 2024, tres veces lo de 2015, más $180M de soluble; en 2025, $251M y $210M. Vietnam, Indonesia y Malasia ponen el 93% del verde y el tostado, y no pagan arancel. Colombia pagaría entre 30% y 45%.</p>
+          <div class="overflow-x-auto mb-3">
+            <table class="w-full text-xs">
+              <thead class="text-neutral-500">
+                <tr><th class="text-left py-1 px-2">Proveedor, 2024 (verde y tostado)</th><th class="text-right py-1 px-2">Valor</th><th class="text-right py-1 px-2">Participación</th></tr>
+              </thead>
+              <tbody class="text-neutral-300">
+                <tr><td>Vietnam</td><td class="text-right tabular-nums">$154M</td><td class="text-right tabular-nums">66%</td></tr>
+                <tr><td>Indonesia</td><td class="text-right tabular-nums">$43M</td><td class="text-right tabular-nums">18%</td></tr>
+                <tr><td>Malasia</td><td class="text-right tabular-nums">$22M</td><td class="text-right tabular-nums">9%</td></tr>
+                <tr><td>Suiza</td><td class="text-right tabular-nums">$6M</td><td class="text-right tabular-nums">2%</td></tr>
+                <tr><td><strong>Colombia</strong></td><td class="text-right tabular-nums">$0,3M</td><td class="text-right tabular-nums">0,1%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mb-3">Aun así, el soluble colombiano está entrando: $3,9M de enero a octubre de 2026, frente a $1,0M un año antes, con despachos todos los meses de enero a septiembre. Se vende a unos $36 por kg de producto (estimado); Filipinas paga en promedio $11 por su soluble. Es un nicho premium, no un mercado de volumen. El verde es casi nulo: tres sacos en lo que va del año.</p>
+          <p class="mb-3">El tostado merece seguimiento: las importaciones pasaron de 818 a 3.168 toneladas entre 2020 y 2025. Con 40% de arancel, Colombia solo puede competir ahí por origen y marca.</p>
+
+          <h3 class="font-semibold text-neutral-100 mt-4 mb-1">Qué hacer en cada uno</h3>
+          <div class="overflow-x-auto mb-3">
+            <table class="w-full text-xs">
+              <thead class="text-neutral-500">
+                <tr><th class="text-left py-1 px-2">Mercado</th><th class="text-left py-1 px-2">Jugada</th><th class="text-left py-1 px-2">Prioridad</th></tr>
+              </thead>
+              <tbody class="text-neutral-300">
+                <tr><td><strong>Corea del Sur</strong></td><td>Verde de especialidad y extractos, con el arancel de 0%. Tostado solo con socio local</td><td>1</td></tr>
+                <tr><td><strong>China</strong></td><td>Contratos más largos de verde lavado. No competir por precio con África</td><td>2</td></tr>
+                <tr><td><strong>Japón</strong></td><td>Conservar a los compradores actuales; crecer en extractos</td><td>3: defender</td></tr>
+                <tr><td><strong>Filipinas</strong></td><td>Soluble premium; averiguar el acceso a la cuota de 30%</td><td>4: explorar</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-neutral-500">Fuentes: BACI (CEPII), 2015&ndash;2024, 2024 preliminar; FNC a octubre de 2026, valores provisionales; <a class="underline" target="_blank" rel="noopener" href="https://comtradeplus.un.org/">UN Comtrade</a> para el soluble de Filipinas en 2024. Aranceles: <a class="underline" target="_blank" rel="noopener" href="https://wits.worldbank.org/">WITS</a>, tasas generales de 2023 y preferencias de 2021; <a class="underline" target="_blank" rel="noopener" href="https://www.gov.br/agricultura/pt-br/assuntos/relacoes-internacionais/adidos-agricolas/filipinas/FILIPINASCAFBRASILEIRONASFILIPINAS_UMMERCADOEMTRANSFORMAOEOPORTUNIDADESPARACAFSESPECIAIS.pdf">agregaduría agrícola de Brasil en Manila</a> (agosto de 2026) para Filipinas; <a class="underline" target="_blank" rel="noopener" href="https://english.shanghai.gov.cn/en-Latest-WhatsNew/20260522/222a68949bd6444c917a527b520519be.html">gobierno de Shanghái</a> para China y África. Confirma la tasa con un agente aduanal antes de cotizar.</p>
         </article>
 
       </section>

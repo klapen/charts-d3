@@ -19,6 +19,7 @@ import { renderLegend } from './modules/legend.js'
 import { createViewport } from './modules/viewport.js'
 import { wireTabs } from './modules/tabs.js'
 import { wireColombiaChart } from './modules/colombia-chart.js'
+import { wireYtdChart } from './modules/ytd-chart.js'
 import { wireBrazilChart } from './modules/brazil-chart.js'
 import { wireMexicoChart } from './modules/mexico-chart.js'
 import { wirePanamaChart } from './modules/panama-chart.js'
@@ -235,7 +236,9 @@ async function boot() {
   wirePanControls()
   wireTabs()
   wireColombiaChart()
+  wireYtdChart('colombia', 'COL')
   wireBrazilChart()
+  wireYtdChart('brazil', 'BRA', 'COL')
   wireMexicoChart()
   wirePanamaChart()
 
