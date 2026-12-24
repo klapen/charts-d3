@@ -1,194 +1,102 @@
-"""Normalize raw Comtrade into parquet for build_viz_data.py.
+"""Normalize raw BACI CSVs into parquet for build_viz_data.py.
 
 Run: uv run python transform.py
+Input:
+  data/raw/baci/{VERSION}/{year}.csv      (t, i, j, k, v, q)
+  data/raw/baci/{VERSION}/countries.csv
 Output:
-  data/processed/flows.parquet    one row per (year, source_iso3, target_iso3, hs_code)
-  data/processed/nodes.parquet    one row per (year, iso3) with total exports/imports
+  data/processed/flows.parquet  (year, source, target, hs_code, value_usd, quantity_kg)
+  data/processed/nodes.parquet  (year, iso3, exports_usd, imports_usd)
+
+BACI quotes v in thousands of current USD (FOB) and q in metric tons. q is
+missing for some small flows; we keep it NULL rather than 0.
 """
 from __future__ import annotations
-import json
 import logging
 import sys
 from pathlib import Path
 import duckdb
 
-ROOT = Path(__file__).parent
-RAW = ROOT / "data" / "raw"
-PROCESSED = ROOT / "data" / "processed"
+from download_baci import FIRST_YEAR, LAST_YEAR, OUT as RAW
+
+PROCESSED = Path(__file__).parent / "data" / "processed"
+
+# UN trade statistics have no Taiwan entry; its trade is reported under
+# "Other Asia, not elsewhere specified" (code 490), which BACI labels S19.
+ISO3_OVERRIDES = {"S19": "TWN"}
+
 log = logging.getLogger("transform")
 
 
 def _sql_path(p: Path) -> str:
-    """Escape a Path for inline use in a DuckDB SQL string literal."""
     return str(p).replace("'", "''")
-
-
-def build_reporter_lookup(con: duckdb.DuckDBPyConnection) -> None:
-    """Load reporters.json into a DuckDB table mapping reporter_code -> iso3.
-
-    The free Comtrade API returns null for reporterISO/partnerISO, so we have to
-    resolve numeric codes to 3-letter ISO codes ourselves.
-    """
-    reporters_path = RAW / "reporters.json"
-    if not reporters_path.exists():
-        log.warning("No reporters.json yet; transform will skip the code->iso3 join "
-                    "and produce empty parquet. Run download_comtrade.py first.")
-        # Create an empty table so subsequent SQL doesn't fail
-        con.execute("CREATE TABLE reporters (code INTEGER, iso3 VARCHAR)")
-        return
-    entries = json.loads(reporters_path.read_text())
-    rows = [
-        (int(e["id"]), e["reporterCodeIsoAlpha3"].strip())
-        for e in entries
-        if e.get("id") is not None
-        and not e.get("isGroup", False)
-        and e.get("reporterCodeIsoAlpha3")
-        and len(e["reporterCodeIsoAlpha3"].strip()) == 3
-    ]
-    log.info("Loaded %d reporter codes from reporters.json", len(rows))
-    con.execute("CREATE TABLE reporters (code INTEGER, iso3 VARCHAR)")
-    con.executemany("INSERT INTO reporters VALUES (?, ?)", rows)
 
 
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     PROCESSED.mkdir(parents=True, exist_ok=True)
 
+    files = [RAW / f"{y}.csv" for y in range(FIRST_YEAR, LAST_YEAR + 1)]
+    absent = [p.name for p in [*files, RAW / "countries.csv"] if not p.exists()]
+    if absent:
+        log.error("Missing in %s: %s. Run download_baci.py first.", RAW, ", ".join(absent))
+        return 1
+
     con = duckdb.connect(":memory:")
+    con.execute(f"""
+        CREATE TABLE countries AS
+        SELECT CAST(country_code AS INTEGER) AS code, country_iso3 AS iso3
+        FROM read_csv('{_sql_path(RAW / "countries.csv")}', header=true, all_varchar=true)
+    """)
+    for baci_iso3, iso3 in ISO3_OVERRIDES.items():
+        con.execute("UPDATE countries SET iso3 = ? WHERE iso3 = ?", [iso3, baci_iso3])
 
-    # --- Reporter code -> iso3 lookup, built from data/raw/reporters.json ---
-    build_reporter_lookup(con)
+    file_list = ", ".join(f"'{_sql_path(p)}'" for p in files)
+    con.execute(f"""
+        CREATE TABLE raw AS
+        SELECT CAST(t AS INTEGER)            AS year,
+               CAST(i AS INTEGER)            AS exporter,
+               CAST(j AS INTEGER)            AS importer,
+               lpad(trim(k), 6, '0')         AS hs_code,
+               CAST(trim(v) AS DOUBLE) * 1000     AS value_usd,
+               TRY_CAST(trim(q) AS DOUBLE) * 1000 AS quantity_kg
+        FROM read_csv([{file_list}], header=true, all_varchar=true)
+    """)
+    con.execute("""
+        CREATE TABLE flows AS
+        SELECT r.year, s.iso3 AS source, t.iso3 AS target, r.hs_code,
+               SUM(r.value_usd) AS value_usd, SUM(r.quantity_kg) AS quantity_kg
+        FROM raw r
+        JOIN countries s ON r.exporter = s.code
+        JOIN countries t ON r.importer = t.code
+        WHERE s.iso3 <> t.iso3
+        GROUP BY ALL
+        ORDER BY ALL
+    """)
+    n_raw = con.execute("SELECT COUNT(*) FROM raw").fetchone()[0]
+    n_flows = con.execute("SELECT COUNT(*) FROM flows").fetchone()[0]
+    if n_raw != n_flows:
+        log.warning("%d raw rows became %d flows (unknown country codes?)", n_raw, n_flows)
 
-    # --- Comtrade raw -> normalized flows ---
-    have_raw = any((RAW / "comtrade").glob("**/*.json"))
-    if not have_raw:
-        log.warning(
-            "No raw Comtrade JSON files found under %s. "
-            "Writing empty parquet outputs. Run download_comtrade.py first.",
-            RAW / "comtrade",
-        )
-        con.execute("""
-            CREATE TABLE flows (year INTEGER, source VARCHAR, target VARCHAR,
-                                hs_code VARCHAR, value_usd DOUBLE, quantity_kg DOUBLE);
-            CREATE TABLE nodes (year INTEGER, iso3 VARCHAR,
-                                exports_usd DOUBLE, imports_usd DOUBLE);
-        """)
-    else:
-        log.info("Loading Comtrade raw JSON from %s", RAW / "comtrade")
-        con.execute(f"""
-            CREATE TABLE comtrade_raw AS
-            SELECT
-                CAST(refYear AS INTEGER)        AS year,
-                CAST(reporterCode AS INTEGER)   AS reporter_code,
-                CAST(partnerCode AS INTEGER)    AS partner_code,
-                CAST(cmdCode AS VARCHAR)        AS hs_code,
-                flowCode                        AS flow,
-                CAST(primaryValue AS DOUBLE)    AS value_usd,
-                CAST(netWgt AS DOUBLE)          AS quantity_kg
-            FROM read_json_auto(
-                '{_sql_path(RAW / "comtrade" / "**" / "*.json")}',
-                format = 'array',
-                filename = true,
-                union_by_name = true,
-                maximum_object_size = 268435456
-            )
-            WHERE primaryValue IS NOT NULL
-              AND primaryValue > 0
-              AND partnerCode IS NOT NULL
-              AND partnerCode <> 0;    -- 0 = World aggregate
-        """)
-        n = con.execute("SELECT COUNT(*) FROM comtrade_raw").fetchone()[0]
-        log.info("Comtrade raw rows after filters: %d", n)
-
-        # Resolve numeric codes to ISO3
-        con.execute("""
-            CREATE TABLE comtrade_iso AS
-            SELECT
-                c.year,
-                r1.iso3 AS reporter,
-                r2.iso3 AS partner,
-                c.hs_code, c.flow, c.value_usd, c.quantity_kg
-            FROM comtrade_raw c
-            JOIN reporters r1 ON c.reporter_code = r1.code
-            JOIN reporters r2 ON c.partner_code  = r2.code;
-        """)
-        resolved = con.execute("SELECT COUNT(*) FROM comtrade_iso").fetchone()[0]
-        log.info("Comtrade rows after iso3 resolution: %d (dropped %d unresolvable)",
-                 resolved, n - resolved)
-
-        # Prefer importer-side report when available
-        # For Brazil -> USA, USA reports flow='M' (imports from BRA); Brazil reports flow='X'.
-        # Importer reports are generally more accurate; fall back to exporter.
-        con.execute("""
-            CREATE TABLE imports AS
-            SELECT
-                year,
-                partner  AS source,   -- exporter
-                reporter AS target,   -- importer (the reporting side)
-                hs_code, value_usd, quantity_kg
-            FROM comtrade_iso
-            WHERE flow = 'M';
-
-            CREATE TABLE exports AS
-            SELECT
-                year,
-                reporter AS source,   -- exporter (the reporting side)
-                partner  AS target,   -- importer
-                hs_code, value_usd, quantity_kg
-            FROM comtrade_iso
-            WHERE flow = 'X';
-        """)
-
-        # Imports rows win; exports fill where importer didn't report
-        con.execute("""
-            CREATE TABLE flows_raw AS
-            SELECT * FROM imports
+    con.execute("""
+        CREATE TABLE nodes AS
+        SELECT year, iso3, SUM(x) AS exports_usd, SUM(m) AS imports_usd
+        FROM (
+            SELECT year, source AS iso3, value_usd AS x, 0 AS m FROM flows
             UNION ALL
-            SELECT e.* FROM exports e
-            LEFT JOIN imports i USING (year, source, target, hs_code)
-            WHERE i.year IS NULL;
-        """)
-
-        # Aggregate within each (year, source, target, hs_code)
-        con.execute("""
-            CREATE TABLE flows AS
-            SELECT
-                year, source, target, hs_code,
-                SUM(value_usd)   AS value_usd,
-                SUM(quantity_kg) AS quantity_kg
-            FROM flows_raw
-            WHERE source <> target
-            GROUP BY year, source, target, hs_code;
-        """)
-
-        # Per-(year, iso3) totals
-        con.execute("""
-            CREATE TABLE nodes AS
-            SELECT
-                year,
-                iso3,
-                COALESCE(exports_usd, 0) AS exports_usd,
-                COALESCE(imports_usd, 0) AS imports_usd
-            FROM (
-                SELECT DISTINCT year, source AS iso3 FROM flows
-                UNION
-                SELECT DISTINCT year, target AS iso3 FROM flows
-            ) c
-            LEFT JOIN (
-                SELECT year, source AS iso3, SUM(value_usd) AS exports_usd
-                FROM flows GROUP BY year, source
-            ) e USING (year, iso3)
-            LEFT JOIN (
-                SELECT year, target AS iso3, SUM(value_usd) AS imports_usd
-                FROM flows GROUP BY year, target
-            ) i USING (year, iso3);
-        """)
+            SELECT year, target AS iso3, 0 AS x, value_usd AS m FROM flows
+        )
+        GROUP BY year, iso3
+        ORDER BY year, iso3
+    """)
 
     con.execute(f"COPY flows TO '{_sql_path(PROCESSED / 'flows.parquet')}' (FORMAT PARQUET);")
     con.execute(f"COPY nodes TO '{_sql_path(PROCESSED / 'nodes.parquet')}' (FORMAT PARQUET);")
-    log.info("Wrote flows.parquet (%d rows) and nodes.parquet (%d rows)",
-             con.execute("SELECT COUNT(*) FROM flows").fetchone()[0],
-             con.execute("SELECT COUNT(*) FROM nodes").fetchone()[0])
+    for year, n, usd in con.execute(
+        "SELECT year, COUNT(*), SUM(value_usd) / 1e9 FROM flows GROUP BY year ORDER BY year"
+    ).fetchall():
+        log.info("%d: %d flows, $%.1fB", year, n, usd)
+    log.info("Wrote flows.parquet (%d rows) and nodes.parquet", n_flows)
     return 0
 
 

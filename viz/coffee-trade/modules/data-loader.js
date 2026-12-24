@@ -123,3 +123,21 @@ export function loadBrazilMonthly() {
   }
   return brazilMonthlyPromise
 }
+
+let ytdPromise = null
+
+export function loadYtd() {
+  if (!ytdPromise) {
+    ytdPromise = fetch('./data/ytd.json').then(async r => {
+      if (!r.ok) throw new Error(`ytd: ${r.status}`)
+      const data = await r.json()
+      console.assert(
+        ['COL', 'BRA'].every(o => data[o]?.year && data[o].last_month && data[o].destinations),
+        'coffee-trade: bad ytd.json shape',
+      )
+      return data
+    })
+    ytdPromise.catch(() => { ytdPromise = null })
+  }
+  return ytdPromise
+}

@@ -1,5 +1,8 @@
 import * as d3 from 'd3'
-import { colorFor } from './scales.js'
+import { colorFor, GROUND, INK } from './scales.js'
+import { control } from './route.js'
+import { countryName } from './country-names.js'
+import { labelSize, placeLabels, LABEL_FONT } from './labels.js'
 import { getState, setState, subscribe } from './state.js'
 
 // "Out of scope" elements are hidden entirely so the chart honors the active
@@ -7,11 +10,10 @@ import { getState, setState, subscribe } from './state.js'
 // trade, not the global map dimmed.
 const DIM_OPACITY = 0
 const FOCUS_LINK_OPACITY = 0.7
-const BASE_LINK_OPACITY = 0.18
+const BASE_LINK_OPACITY = 0.09  // thousands of routes overlap in this tier
 const NODE_OPACITY = 1
-const TOP_LABEL_COUNT = 15
 const REGION_DIM_NODE = 0
-const REGION_LINK_INSIDE = 0.3
+const REGION_LINK_INSIDE = 0.45
 const REGION_LINK_OUTSIDE = 0
 
 export function createCanvasRenderer(container, meta, viewport, { w, h, dpr }) {
@@ -32,6 +34,8 @@ export function createCanvasRenderer(container, meta, viewport, { w, h, dpr }) {
 
   let _nodes = [], _edges = [], _scales = null
   let _quadtree = null
+  let labelDx = new Map()
+  let frameNo = 0
 
   function srcId(e) { return e.source.id || e.source }
   function tgtId(e) { return e.target.id || e.target }
@@ -41,6 +45,7 @@ export function createCanvasRenderer(container, meta, viewport, { w, h, dpr }) {
     _nodes = nodes
     _edges = edges
     _scales = scales
+    frameNo = 0
     _quadtree = null  // rebuild lazily on next pointAt
   }
 
@@ -123,7 +128,7 @@ export function createCanvasRenderer(container, meta, viewport, { w, h, dpr }) {
       ctx.lineWidth = _scales.linkWidth(e.value_usd)
       ctx.beginPath()
       ctx.moveTo(sx, sy)
-      ctx.lineTo(tx, ty)
+      ctx.quadraticCurveTo(...control(sx, sy, tx, ty), tx, ty)
       ctx.stroke()
     }
     ctx.globalAlpha = 1
@@ -137,31 +142,34 @@ export function createCanvasRenderer(container, meta, viewport, { w, h, dpr }) {
       ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2)
       ctx.fill()
       ctx.lineWidth = 1
-      ctx.strokeStyle = '#0a0a0b'
+      ctx.strokeStyle = GROUND
       ctx.stroke()
     }
     ctx.globalAlpha = 1
 
-    // Labels — top N by total trade, plus the pinned country if outside that set
-    const topNodes = [..._nodes]
-      .sort((a, b) => (b.exports_usd + b.imports_usd) - (a.exports_usd + a.imports_usd))
-      .slice(0, TOP_LABEL_COUNT)
-    const labelSet = new Map(topNodes.map(n => [n.id, n]))
-    if (pinnedId) {
-      const pinned = _nodes.find(n => n.id === pinnedId)
-      if (pinned && !labelSet.has(pinnedId)) labelSet.set(pinnedId, pinned)
+    // Labels — as many as fit without overlapping, biggest traders first.
+    const { lang } = getState()
+    const nameOf = id => countryName(meta, id, lang)
+    const size = labelSize(container, cw, vp.scale)
+    if (frameNo++ % 20 === 0) {
+      labelDx = placeLabels(_nodes, {
+        size, nameOf, isVisible: n => nodeAlpha(n) > 0, pinnedId,
+        max: pinnedId || vp.scale > 1.5 ? Infinity : 24,
+        view: { x0: -vp.tx / vp.scale, x1: (cw - vp.tx) / vp.scale },
+      })
     }
-    ctx.font = '11px ui-sans-serif, system-ui, sans-serif'
+    ctx.font = `${size}px ${LABEL_FONT}`
+    ctx.lineJoin = 'round'
     ctx.textAlign = 'center'
-    for (const n of labelSet.values()) {
-      if (n.x == null) continue
+    for (const n of _nodes) {
+      if (!labelDx.has(n.id)) continue
       ctx.globalAlpha = nodeAlpha(n)
-      const name = meta.countries[n.id]?.name || n.id
-      ctx.strokeStyle = '#0a0a0b'
-      ctx.lineWidth = 3
-      ctx.strokeText(name, n.x, n.y - n.radius - 4)
-      ctx.fillStyle = '#d4d4d8'
-      ctx.fillText(name, n.x, n.y - n.radius - 4)
+      const name = nameOf(n.id)
+      ctx.strokeStyle = GROUND
+      ctx.lineWidth = size * 0.28
+      ctx.strokeText(name, n.x + labelDx.get(n.id), n.y - n.radius - size * 0.35)
+      ctx.fillStyle = INK
+      ctx.fillText(name, n.x + labelDx.get(n.id), n.y - n.radius - size * 0.35)
     }
     ctx.globalAlpha = 1
     ctx.restore()  // pop the zoom transform
@@ -216,7 +224,11 @@ export function createCanvasRenderer(container, meta, viewport, { w, h, dpr }) {
       next.pinnedId !== prev.pinnedId
       || next.regionFilter !== prev.regionFilter
       || next.flow !== prev.flow
-    ) tick()
+      || next.lang !== prev.lang
+    ) {
+      frameNo = 0
+      tick()
+    }
   })
 
   function destroy() {

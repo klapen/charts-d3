@@ -5,54 +5,52 @@ Output:
   data/raw/fnc/produccion.xlsx
   data/raw/fnc/exportaciones.xlsx
 
-Skips files that already exist on disk. Delete them locally to force a refresh.
+FNC republishes both workbooks monthly under new URLs, so we look the current
+links up on its statistics page. Every run refreshes both files.
 """
 from __future__ import annotations
 import logging
+import re
 import sys
 from pathlib import Path
 import httpx
 
-ROOT = Path(__file__).parent
-RAW_DIR = ROOT / "data" / "raw" / "fnc"
+RAW_DIR = Path(__file__).parent / "data" / "raw" / "fnc"
+PAGE = "https://federaciondecafeteros.org/wp/estadisticas-cafeteras/"
+UA = "Mozilla/5.0 (compatible; charts-d3-etl/1.0)"
 
-# URLs discovered in Task 1. Update both whenever FNC publishes a new version.
-# FNC republishes these workbooks monthly under new wp-content path slugs
-# (year/month subdirs + occasionally renamed files), so these URLs are fragile
-# and will need re-discovery each refresh — they are not stable permalinks.
-#
-# The "produccion.xlsx" entry points at the combined "Precios, area y produccion
-# de cafe" workbook because FNC bundles production data inside it. Task 3's
-# parser extracts the production tab only; the local filename is just our cache
-# label and need not match FNC's filename.
+# Local name -> pattern for the workbook's filename. Production lives inside
+# the combined "Precios, area y produccion de cafe" workbook.
 SOURCES = {
-    "produccion.xlsx":    "https://federaciondecafeteros.org/wp-content/uploads/2026/05/Precios-area-y-produccion-de-cafe-2026-2.xlsx",
-    "exportaciones.xlsx": "https://federaciondecafeteros.org/wp-content/uploads/2026/04/Exportaciones-2026-2.xlsx",
+    "produccion.xlsx": re.compile(r"/Precios-area-y-produccion-de-cafe[^/]*\.xlsx$", re.I),
+    "exportaciones.xlsx": re.compile(r"/Exportaciones-[^/]*\.xlsx$", re.I),
 }
 
 log = logging.getLogger("fnc_download")
 
 
-def fetch(url: str, dest: Path) -> None:
-    if dest.exists():
-        log.info("skip (exists): %s", dest.name)
-        return
-    log.info("downloading: %s", url)
-    with httpx.stream("GET", url, follow_redirects=True, timeout=60) as r:
-        r.raise_for_status()
-        dest.write_bytes(r.read())
-    log.info("wrote %d bytes -> %s", dest.stat().st_size, dest)
-
-
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     RAW_DIR.mkdir(parents=True, exist_ok=True)
-    for name, url in SOURCES.items():
-        if url.startswith("<PASTE"):
-            log.error("URL for %s not set - update SOURCES in this file", name)
-            return 1
-        fetch(url, RAW_DIR / name)
-    log.info("Done. Files in %s", RAW_DIR)
+    with httpx.Client(headers={"User-Agent": UA}, timeout=60, follow_redirects=True) as client:
+        page = client.get(PAGE)
+        page.raise_for_status()
+        links = sorted(set(re.findall(r"https?://[^\"'\s]+\.xlsx", page.text)))
+        for name, pattern in SOURCES.items():
+            matches = [u for u in links if pattern.search(u)]
+            if len(matches) != 1:
+                log.error("Expected one link for %s on %s, found %s. All xlsx links: %s",
+                          name, PAGE, matches, links)
+                return 1
+            r = client.get(matches[0])
+            r.raise_for_status()
+            if not r.content.startswith(b"PK"):
+                log.error("%s is not an XLSX file", matches[0])
+                return 1
+            tmp = RAW_DIR / f"{name}.tmp"
+            tmp.write_bytes(r.content)
+            tmp.replace(RAW_DIR / name)
+            log.info("%s <- %s (%d KB)", name, matches[0], len(r.content) // 1024)
     return 0
 
 

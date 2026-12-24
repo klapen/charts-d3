@@ -1,3 +1,4 @@
+import { countryName } from './country-names.js'
 import { getState, setState, subscribe } from './state.js'
 
 const USD = new Intl.NumberFormat('en-US', {
@@ -8,8 +9,8 @@ const USD = new Intl.NumberFormat('en-US', {
 const STRINGS = {
   summaryTitle:    { en: 'Global summary',     es: 'Resumen global' },
   regionSummary:   { en: 'Region summary',     es: 'Resumen de la región' },
-  totalFlow:       { en: 'Total trade',        es: 'Comercio total' },
-  countries:       { en: 'Countries trading',  es: 'Países comerciando' },
+  totalFlow:       { en: 'Trade shown',        es: 'Comercio mostrado' },
+  countries:       { en: 'Countries shown',    es: 'Países mostrados' },
   exportersHeader: { en: 'Exporters',          es: 'Exportadores' },
   importersHeader: { en: 'Importers',          es: 'Importadores' },
   exports:         { en: 'Exports',            es: 'Exportaciones' },
@@ -18,8 +19,8 @@ const STRINGS = {
   partnersInRegion:{ en: 'Partners in region', es: 'Socios en la región' },
   outflow:         { en: '→',                  es: '→' },
   inflow:          { en: '←',                  es: '←' },
-  clickHint:       { en: 'Click a row or a marble to focus a country.',
-                     es: 'Haz clic en una fila o un país para enfocarlo.' },
+  clickHint:       { en: 'Select a row or a circle to focus a country.',
+                     es: 'Elige una fila o un círculo para enfocar un país.' },
 }
 
 const REGION_LABEL = {
@@ -87,10 +88,10 @@ export function createInfoPanel(meta) {
   }
 
   function renderRow(id, value, { arrow = '', pinnedId }) {
-    const name = meta.countries[id]?.name || id
+    const name = countryName(meta, id, getState().lang)
     const active = id === pinnedId
     const cls = [
-      'flex items-center justify-between gap-3 py-0.5 px-1.5 rounded cursor-pointer',
+      'flex items-center justify-between gap-3 py-1 cursor-pointer',
       active ? 'bg-neutral-800 text-neutral-50' : 'hover:bg-neutral-800/60 text-neutral-300',
     ].join(' ')
     return `<li data-iso3="${escapeHtml(id)}" class="${cls}">
@@ -157,7 +158,7 @@ export function createInfoPanel(meta) {
 
     root.innerHTML = `
       <header class="flex items-baseline justify-between gap-3 mb-3">
-        <h2 class="text-base font-semibold text-neutral-100">${escapeHtml(titleText)}</h2>
+        <h2 class="panel-title">${escapeHtml(titleText)}</h2>
         ${subtitle}
       </header>
       <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mb-4">
@@ -169,18 +170,18 @@ export function createInfoPanel(meta) {
 
       ${showExporters ? `
         <div data-sort-key="exporters" role="button" aria-label="Sort exporters by value"
-             class="text-xs uppercase tracking-wide text-neutral-500 mb-1 flex justify-between cursor-pointer hover:text-neutral-300 select-none">
+             class="text-sm font-semibold text-neutral-100 mb-1 flex justify-between cursor-pointer hover:text-neutral-300 select-none">
           <span>${STRINGS.exportersHeader[lang]}</span>
-          <span class="text-neutral-600 normal-case tracking-normal">${exporters.length} <span class="text-neutral-400">${sortArrow(sort.exporters)}</span></span>
+          <span class="text-neutral-500 font-normal">${exporters.length} <span class="text-neutral-400">${sortArrow(sort.exporters)}</span></span>
         </div>
         <ul class="mb-3 ${LIST_MAX_H_CLASS}">${expRows}</ul>
       ` : ''}
 
       ${showImporters ? `
         <div data-sort-key="importers" role="button" aria-label="Sort importers by value"
-             class="text-xs uppercase tracking-wide text-neutral-500 mb-1 flex justify-between cursor-pointer hover:text-neutral-300 select-none">
+             class="text-sm font-semibold text-neutral-100 mb-1 flex justify-between cursor-pointer hover:text-neutral-300 select-none">
           <span>${STRINGS.importersHeader[lang]}</span>
-          <span class="text-neutral-600 normal-case tracking-normal">${importers.length} <span class="text-neutral-400">${sortArrow(sort.importers)}</span></span>
+          <span class="text-neutral-500 font-normal">${importers.length} <span class="text-neutral-400">${sortArrow(sort.importers)}</span></span>
         </div>
         <ul class="mb-3 ${LIST_MAX_H_CLASS}">${impRows}</ul>
       ` : ''}
@@ -232,8 +233,8 @@ export function createInfoPanel(meta) {
 
     root.innerHTML = `
       <header class="flex items-baseline justify-between gap-3 mb-3">
-        <h2 class="text-base font-semibold text-neutral-100 truncate">${escapeHtml(country.name)}</h2>
-        <span class="text-xs text-neutral-500 shrink-0">${escapeHtml(country.region || '')}</span>
+        <h2 class="panel-title truncate">${escapeHtml(countryName(meta, pinnedId, lang))}</h2>
+        <span class="text-xs text-neutral-500 shrink-0">${escapeHtml(REGION_LABEL[country.region]?.[lang] || '')}</span>
       </header>
       <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
         <dt class="text-neutral-500">${STRINGS.exports[lang]}</dt>
@@ -244,9 +245,9 @@ export function createInfoPanel(meta) {
 
       ${scopedPartners.length ? `
         <div data-sort-key="partners" role="button" aria-label="Sort partners by value"
-             class="mt-3 text-xs uppercase tracking-wide text-neutral-500 mb-1 flex justify-between cursor-pointer hover:text-neutral-300 select-none">
+             class="mt-3 text-sm font-semibold text-neutral-100 mb-1 flex justify-between cursor-pointer hover:text-neutral-300 select-none">
           <span>${escapeHtml(partnersHeader)}</span>
-          <span class="text-neutral-600 normal-case tracking-normal">${scopedPartners.length} <span class="text-neutral-400">${sortArrow(sort.partners)}</span></span>
+          <span class="text-neutral-500 font-normal">${scopedPartners.length} <span class="text-neutral-400">${sortArrow(sort.partners)}</span></span>
         </div>
         <ul class="${LIST_MAX_H_CLASS}">${rows}</ul>
       ` : ''}
@@ -292,13 +293,18 @@ function wireCountrySearch(meta) {
   const entries = Object.entries(meta.countries)
     .filter(([, c]) => c?.name)
     .sort((a, b) => a[1].name.localeCompare(b[1].name))
+  // Accept names in either language; suggest them in the active one.
   const nameToIso = new Map()
-  const opts = []
   for (const [iso3, c] of entries) {
     nameToIso.set(c.name.toLowerCase(), iso3)
-    opts.push(`<option value="${escapeHtml(c.name)}"></option>`)
+    for (const l of ['en', 'es']) nameToIso.set(countryName(meta, iso3, l).toLowerCase(), iso3)
   }
-  list.innerHTML = opts.join('')
+  function fillOptions(lang) {
+    list.innerHTML = entries.map(([iso3]) => countryName(meta, iso3, lang))
+      .sort((a, b) => a.localeCompare(b, lang))
+      .map(n => `<option value="${escapeHtml(n)}"></option>`).join('')
+  }
+  fillOptions(getState().lang)
 
   function applyPlaceholder(lang) {
     input.placeholder = SEARCH_PLACEHOLDER[lang] || SEARCH_PLACEHOLDER.en
@@ -316,10 +322,13 @@ function wireCountrySearch(meta) {
   })
 
   subscribe((next, prev) => {
-    if (next.pinnedId !== prev.pinnedId) {
-      const name = next.pinnedId ? (meta.countries[next.pinnedId]?.name || '') : ''
+    if (next.pinnedId !== prev.pinnedId || next.lang !== prev.lang) {
+      const name = next.pinnedId ? countryName(meta, next.pinnedId, next.lang) : ''
       if (input.value !== name) input.value = name
     }
-    if (next.lang !== prev.lang) applyPlaceholder(next.lang)
+    if (next.lang !== prev.lang) {
+      applyPlaceholder(next.lang)
+      fillOptions(next.lang)
+    }
   })
 }

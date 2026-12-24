@@ -9,10 +9,13 @@ import { loadPanama } from './data-loader.js'
 // The SVG is rebuilt per render (small chart, infrequent renders) so the three
 // very different axis layouts don't have to share cached selections.
 
-const GREEN = '#5aa469'
-const ROASTED = '#d98b4a'
-const BRAND = '#ff6b35'
-const COMMODITY = '#6b7280' // muted grey for below-average unit values
+const GREEN = '#4d9a4a'
+const ROASTED = '#84401b'
+const BRAND = '#9c1b20'
+const COMMODITY = '#8d9180' // muted grey for unit values at or below average
+// Premium means clearly above average: the dominant supplier (Nicaragua) sets
+// the average, so without a margin it flips tier over a few cents.
+const PREMIUM_MARGIN = 1.05
 
 const NAME_ES = {
   BRA: 'Brasil', USA: 'EE. UU.', CHE: 'Suiza', HND: 'Honduras', VNM: 'Vietnam',
@@ -31,15 +34,15 @@ const axisUsd = (v) => (v >= 1e6 ? (v / 1e6).toFixed(0) + 'M' : (v / 1e3).toFixe
 const fmtKg = (v) => (v >= 1e6 ? (v / 1e6).toFixed(1) + ' M kg' : (v / 1e3).toFixed(0) + ' k kg')
 const fmtPerKg = (v) => '$' + v.toFixed(2).replace('.', ',') + '/kg'
 
-const AXIS_TEXT = 'rgb(163 163 163)'
-const AXIS_LINE = 'rgb(82 82 82)'
+const AXIS_TEXT = '#5d5346'
+const AXIS_LINE = '#a9ae99'
 
 export function wirePanamaChart() {
   const root = document.getElementById('panama-chart-canvas')
   if (!root) return
 
   const tooltip = document.createElement('div')
-  tooltip.className = 'absolute pointer-events-none rounded bg-neutral-900/95 ' +
+  tooltip.className = 'absolute pointer-events-none bg-neutral-900/95 ' +
     'border border-neutral-700 text-neutral-100 text-xs px-2 py-1 shadow-lg tabular-nums z-10'
   tooltip.style.display = 'none'
   root.appendChild(tooltip)
@@ -126,7 +129,7 @@ export function wirePanamaChart() {
 
     g.append('g').attr('transform', `translate(0,${innerH})`)
       .call(d3.axisBottom(x).ticks(4).tickFormat(axisUsd))
-      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT))
+      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT).attr('font-size', 12))
       .call((s) => s.selectAll('line, path').attr('stroke', AXIS_LINE))
 
     for (const d of rows) {
@@ -147,8 +150,8 @@ export function wirePanamaChart() {
       }
       g.append('text').attr('x', -8).attr('y', yy + y.bandwidth() / 2)
         .attr('text-anchor', 'end').attr('dominant-baseline', 'central')
-        .attr('font-size', 11).attr('font-weight', isCol ? 700 : 400)
-        .attr('fill', isCol ? BRAND : 'rgb(212 212 212)')
+        .attr('font-size', 12).attr('font-weight', isCol ? 700 : 400)
+        .attr('fill', isCol ? BRAND : '#2b1a12')
         .text(nameOf(d.iso3))
     }
 
@@ -166,7 +169,7 @@ export function wirePanamaChart() {
 
   function renderPriceLadder() {
     const { width, height } = dims
-    const M = { top: 14, right: 44, bottom: 22, left: 104 }
+    const M = { top: 26, right: 44, bottom: 22, left: 104 }
     const innerW = Math.max(0, width - M.left - M.right)
     const innerH = Math.max(0, height - M.top - M.bottom)
 
@@ -181,13 +184,13 @@ export function wirePanamaChart() {
 
     g.append('g').attr('transform', `translate(0,${innerH})`)
       .call(d3.axisBottom(x).ticks(4).tickFormat((v) => '$' + v))
-      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT))
+      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT).attr('font-size', 12))
       .call((s) => s.selectAll('line, path').attr('stroke', AXIS_LINE))
 
     for (const d of rows) {
       const yy = y(d.iso3)
       const isCol = d.iso3 === 'COL'
-      const premium = d.usd_per_kg >= avg
+      const premium = d.usd_per_kg >= avg * PREMIUM_MARGIN
       g.append('rect').attr('x', 0).attr('y', yy).attr('height', y.bandwidth())
         .attr('width', x(d.usd_per_kg)).attr('rx', 2)
         .attr('fill', isCol ? BRAND : (premium ? GREEN : COMMODITY))
@@ -196,26 +199,26 @@ export function wirePanamaChart() {
         .on('pointerleave', hideTip)
       g.append('text').attr('x', -8).attr('y', yy + y.bandwidth() / 2)
         .attr('text-anchor', 'end').attr('dominant-baseline', 'central')
-        .attr('font-size', 11).attr('font-weight', isCol ? 700 : 400)
-        .attr('fill', isCol ? BRAND : 'rgb(212 212 212)')
+        .attr('font-size', 12).attr('font-weight', isCol ? 700 : 400)
+        .attr('fill', isCol ? BRAND : '#2b1a12')
         .text(nameOf(d.iso3))
       g.append('text').attr('x', x(d.usd_per_kg) + 5).attr('y', yy + y.bandwidth() / 2)
-        .attr('dominant-baseline', 'central').attr('font-size', 10)
+        .attr('dominant-baseline', 'central').attr('font-size', 12)
         .attr('fill', AXIS_TEXT).text(fmtPerKg(d.usd_per_kg))
     }
 
     // Market-average reference line = boundary between premium and commodity tiers.
     const ax = x(avg)
     g.append('line').attr('x1', ax).attr('x2', ax).attr('y1', -8).attr('y2', innerH)
-      .attr('stroke', 'rgb(212 212 212)').attr('stroke-dasharray', '3 3').attr('stroke-width', 1)
+      .attr('stroke', '#2b1a12').attr('stroke-dasharray', '3 3').attr('stroke-width', 1)
     g.append('text').attr('x', ax).attr('y', -10).attr('text-anchor', 'middle')
-      .attr('font-size', 9).attr('fill', AXIS_TEXT)
+      .attr('font-size', 12).attr('fill', AXIS_TEXT)
       .text(`Promedio ${fmtPerKg(avg)}`)
 
     function tipTier(e, d, premium) {
       showTip(
         `<div class="font-semibold">${nameOf(d.iso3)}</div>` +
-        `<div>${fmtPerKg(d.usd_per_kg)} · ${premium ? 'premium' : 'comodín'}</div>` +
+        `<div>${fmtPerKg(d.usd_per_kg)} · ${premium ? 'sobre el promedio' : 'cerca o bajo el promedio'}</div>` +
         `<div class="text-neutral-400">Volumen: ${fmtKg(d.kg)}</div>`,
         e.offsetX + 12, e.offsetY - 8,
       )
@@ -239,11 +242,11 @@ export function wirePanamaChart() {
 
     g.append('g').attr('transform', `translate(0,${innerH})`)
       .call(d3.axisBottom(x).tickFormat((d) => `'${String(d).slice(2)}`))
-      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT).attr('font-size', 10))
+      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT).attr('font-size', 12))
       .call((s) => s.selectAll('line, path').attr('stroke', AXIS_LINE))
     g.append('g')
       .call(d3.axisLeft(yS).ticks(4).tickFormat(axisUsd))
-      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT))
+      .call((s) => s.selectAll('text').attr('fill', AXIS_TEXT).attr('font-size', 12))
       .call((s) => s.selectAll('line, path').attr('stroke', AXIS_LINE))
 
     years.forEach((yr, i) => {

@@ -1,13 +1,17 @@
 import * as d3 from 'd3'
 
+// Chosen by search so every pair stays apart under protan/deutan vision on the
+// pale-green ground (worst pair dE 13). South America doubles as the page accent.
 export const REGION_COLOR = {
-  'South America': '#ff7a59',
-  'Africa':        '#f5c451',
-  'Asia':          '#5ac6c0',
-  'Europe':        '#9b8cff',
-  'North America': '#ff6ec7',
+  'South America': '#9c1b20',
+  'Africa':        '#e18015',
+  'Asia':          '#129c91',
+  'Europe':        '#1846b7',
+  'North America': '#b168ea',
 }
-export const FALLBACK_COLOR = '#8b8b95'
+export const GROUND = '#e4e9da'
+export const INK = '#2b1a12'
+export const FALLBACK_COLOR = '#8d9180'
 
 export function colorFor(meta, iso3) {
   const c = meta.countries[iso3]

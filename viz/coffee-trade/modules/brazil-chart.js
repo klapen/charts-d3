@@ -4,11 +4,11 @@ import { loadBrazilMonthly } from './data-loader.js'
 
 const CATEGORIES = ['arabica_natural', 'robusta_medium', 'processed', 'arabica_diff', 'robusta_diff']
 const COLORS = {
-  arabica_natural: '#a16a3d',
-  robusta_medium:  '#4a6878',
-  processed:       '#737373',
-  arabica_diff:    '#d4a96a',
-  robusta_diff:    '#7ba6c4',
+  arabica_natural: '#84401b',
+  robusta_medium:  '#2f5f8a',
+  processed:       '#8d9180',
+  arabica_diff:    '#cf9048',
+  robusta_diff:    '#7fb0d0',
 }
 const LABELS = {
   en: {
@@ -162,6 +162,8 @@ function render() {
     .append('path')
     .attr('class', 'layer')
     .merge(layers)
+    .attr('stroke', '#e4e9da')
+    .attr('stroke-width', 0.75)
     .attr('fill', d => COLORS[d.key])
     .attr('d', area)
   layers.exit().remove()
@@ -175,8 +177,8 @@ function render() {
   svg.select('g.x-axis')
     .attr('transform', `translate(${MARGIN.left},${MARGIN.top + ih})`)
     .call(xAxis)
-    .call(g => g.selectAll('text').attr('fill', '#a3a3a3').attr('font-size', 10))
-    .call(g => g.selectAll('line, path').attr('stroke', '#404040'))
+    .call(g => g.selectAll('text').attr('fill', '#5d5346').attr('font-size', 12))
+    .call(g => g.selectAll('line, path').attr('stroke', '#a9ae99'))
 
   const yAxis = d3.axisLeft(yScale)
     .ticks(5)
@@ -187,8 +189,8 @@ function render() {
     .tickSize(4)
   svg.select('g.y-axis')
     .call(yAxis)
-    .call(g => g.selectAll('text').attr('fill', '#a3a3a3').attr('font-size', 10))
-    .call(g => g.selectAll('line, path').attr('stroke', '#404040'))
+    .call(g => g.selectAll('text').attr('fill', '#5d5346').attr('font-size', 12))
+    .call(g => g.selectAll('line, path').attr('stroke', '#a9ae99'))
 
   updateBand()
   attachHover()
@@ -199,7 +201,7 @@ function renderLegend() {
   let legend = root.parentElement.querySelector('.brazil-legend')
   if (!legend) {
     legend = document.createElement('div')
-    legend.className = 'brazil-legend flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[11px] text-neutral-400'
+    legend.className = 'brazil-legend flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-neutral-400'
     root.after(legend)
   }
   const lang = getState().lang || 'en'
@@ -243,7 +245,7 @@ function ensureTooltip() {
   let t = root.querySelector('.brazil-tooltip')
   if (!t) {
     t = document.createElement('div')
-    t.className = 'brazil-tooltip absolute pointer-events-none hidden bg-neutral-900/95 border border-neutral-700 rounded p-2 text-[11px] text-neutral-200 shadow-lg'
+    t.className = 'brazil-tooltip absolute pointer-events-none hidden bg-neutral-900/95 border border-neutral-700 p-2 text-xs text-neutral-200 shadow-lg'
     t.style.zIndex = '10'
     root.appendChild(t)
   }
@@ -256,7 +258,7 @@ function ensureGuide() {
   if (g.empty()) {
     g = svg.append('line')
       .attr('class', 'guide pointer-events-none')
-      .attr('stroke', '#e5e5e5')
+      .attr('stroke', '#2b1a12')
       .attr('stroke-opacity', 0.4)
       .attr('stroke-dasharray', '2 3')
       .attr('display', 'none')

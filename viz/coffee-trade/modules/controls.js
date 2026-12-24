@@ -64,7 +64,6 @@ export function wireControls(meta, onYearChange, onTypeChange, onTierChange) {
     for (const b of tierButtons) {
       const active = b.dataset.tier === tier
       b.setAttribute('aria-pressed', active)
-      b.classList.toggle('border-brand', active)
     }
   }
   for (const b of tierButtons) {
@@ -78,8 +77,6 @@ export function wireControls(meta, onYearChange, onTypeChange, onTierChange) {
     for (const b of flowButtons) {
       const active = b.dataset.flow === flow
       b.setAttribute('aria-pressed', String(active))
-      b.classList.toggle('border-brand', active)
-      b.classList.toggle('text-neutral-500', !active)
     }
   }
   for (const b of flowButtons) {

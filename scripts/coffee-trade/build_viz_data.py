@@ -22,6 +22,7 @@ GREEN_HS = ("090111", "090112")
 ROASTED_HS = ("090121", "090122")
 TOP_NODE_COUNT = 30
 TOP_EDGE_CAP = 100
+YTD_TOP = 12
 
 log = logging.getLogger("build_viz")
 
@@ -110,7 +111,7 @@ def compute_tiers(nodes: list[dict], edges: list[dict]) -> dict:
 
 
 def build_colombia_monthly() -> None:
-    """Emit viz/coffee-trade/data/colombia-monthly.json from the FNC parquet."""
+    """Emit colombia-monthly.json from the FNC parquet."""
     parquet = PROCESSED / "colombia_monthly.parquet"
     if not parquet.exists():
         log.warning("Skipping colombia-monthly: %s not found (run transform_fnc.py first)", parquet)
@@ -216,7 +217,7 @@ def build_mexico() -> None:
         row = con.execute(f"""
             SELECT SUM(value_usd) AS v, SUM(quantity_kg) AS q
             FROM read_parquet('{_sql_path(flows)}')
-            WHERE {where} AND year IN ({recent_sql})
+            WHERE {where} AND year IN ({recent_sql}) AND quantity_kg > 0
         """).fetchone()
         return float(row[0] / row[1]) if row and row[1] else None
 
@@ -285,7 +286,7 @@ def build_panama() -> None:
     # floor drops thin, noisy shipments whose $/kg swings wildly.
     tiers_df = con.execute(f"""
         SELECT source AS iso3,
-            SUM(value_usd) / NULLIF(SUM(quantity_kg), 0) AS usd_per_kg,
+            SUM(value_usd) FILTER (quantity_kg > 0) / SUM(quantity_kg) AS usd_per_kg,
             SUM(quantity_kg) AS kg
         FROM read_parquet('{_sql_path(flows)}')
         WHERE target = 'PAN' AND year IN ({recent_sql}) AND hs_code IN {green}
@@ -311,7 +312,7 @@ def build_panama() -> None:
         row = con.execute(f"""
             SELECT SUM(value_usd) AS v, SUM(quantity_kg) AS q
             FROM read_parquet('{_sql_path(flows)}')
-            WHERE {where} AND year IN ({recent_sql})
+            WHERE {where} AND year IN ({recent_sql}) AND quantity_kg > 0
         """).fetchone()
         return float(row[0] / row[1]) if row and row[1] else None
 
@@ -334,6 +335,51 @@ def build_panama() -> None:
     (VIZ_DATA / "panama.json").write_text(json.dumps(payload, separators=(",", ":")))
     log.info("Wrote panama.json (%d sources, %d tiers, %d COL years)",
              len(sources), len(price_tiers), len(payload["colombia"]["years"]))
+
+
+def build_ytd() -> None:
+    """Emit ytd.json: exports by destination, this year so far vs a year earlier.
+
+    Keeps each origin's top destinations for every type and measure the chart
+    can show; totals cover all destinations.
+    """
+    src = PROCESSED / "ytd.parquet"
+    if not src.exists():
+        raise FileNotFoundError(f"{src} not found — run transform_ytd.py first")
+    import pandas as pd
+    df = pd.read_parquet(src)
+    types = ("green", "roasted", "soluble")
+
+    def cells(rows: "pd.DataFrame", year: int) -> dict:
+        """{type: [usd, bags, usd a year earlier, bags a year earlier]}"""
+        out = {}
+        for t in types:
+            now = rows[(rows["type"] == t) & (rows["year"] == year)]
+            before = rows[(rows["type"] == t) & (rows["year"] == year - 1)]
+            out[t] = [round(float(x[c].sum())) for x in (now, before) for c in ("usd", "bags")]
+        return out
+
+    payload = {}
+    for origin, rows in df.groupby("origin"):
+        year = int(rows["year"].max())
+        now = rows[rows["year"] == year]
+        keep: set[str] = set()
+        for t in (None, *types):
+            part = now if t is None else now[now["type"] == t]
+            for col in ("usd", "bags"):
+                keep |= set(part.groupby("dest")[col].sum().nlargest(YTD_TOP).index)
+        unmapped = sorted(d for d in keep if len(d) != 3)
+        if unmapped:
+            raise ValueError(f"{origin}: add {unmapped} to NAMES in transform_ytd.py")
+        payload[origin] = {
+            "year": year,
+            "last_month": int(rows["last_month"].iloc[0]),
+            "total": cells(rows, year),
+            "destinations": {d: cells(rows[rows["dest"] == d], year) for d in sorted(keep)},
+        }
+    (VIZ_DATA / "ytd.json").write_text(json.dumps(payload, separators=(",", ":")))
+    log.info("Wrote ytd.json (%s)", ", ".join(
+        f"{o}: {len(p['destinations'])} destinations" for o, p in payload.items()))
 
 
 def main() -> int:
@@ -402,6 +448,7 @@ def main() -> int:
     build_brazil_monthly()
     build_mexico()
     build_panama()
+    build_ytd()
 
     log.info("Done. meta.json + %d year files", len(years) * 3)
     return 0

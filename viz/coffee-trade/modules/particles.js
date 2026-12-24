@@ -1,4 +1,5 @@
 import { getState } from './state.js'
+import { pointOn } from './route.js'
 
 export function createParticleLayer(container, meta, viewport, { w, h, dpr }) {
   const canvas = document.createElement('canvas')
@@ -103,13 +104,13 @@ export function createParticleLayer(container, meta, viewport, { w, h, dpr }) {
             if (!(tgtInRegion && tImp > tExp)) continue
           }
         }
-        const x = sx + (tx - sx) * p.t
-        const y = sy + (ty - sy) * p.t
+        const { x, y, angle } = pointOn(sx, sy, tx, ty, p.t)
         ctx.beginPath()
         ctx.fillStyle = e._color || '#ffffff'
-        ctx.globalAlpha = 0.7
+        ctx.globalAlpha = 0.9
         const r = currentScales.particleR(e.value_usd)
-        ctx.arc(x, y, r, 0, Math.PI * 2)
+        // Bean-shaped: an ellipse pointing the way it travels.
+        ctx.ellipse(x, y, r * 1.7, r, angle, 0, Math.PI * 2)
         ctx.fill()
       }
       ctx.globalAlpha = 1
